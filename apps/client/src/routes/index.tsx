@@ -11,25 +11,18 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import { createDocument, fetchDocuments } from '../api/document';
+import { createDocumentMutationOptions, documentsQueryOptions } from '../api/document';
 
 const LandingPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const {
-    data: documents,
-    error,
-    isLoading,
-  } = useQuery({
-    queryFn: fetchDocuments,
-    queryKey: ['documents'],
-  });
+  const { data: documents, error, isLoading } = useQuery(documentsQueryOptions);
 
   const createMutation = useMutation({
-    mutationFn: () => createDocument(),
+    ...createDocumentMutationOptions(),
     onSuccess: doc => {
-      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: documentsQueryOptions.queryKey });
       navigate({ params: { id: doc.id }, to: '/docs/$id' });
     },
   });

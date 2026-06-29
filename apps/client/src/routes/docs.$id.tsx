@@ -4,7 +4,7 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
 
-import { deleteDocument, fetchDocument } from '../api/document';
+import { deleteDocumentMutationOptions, documentQueryOptions, documentsQueryOptions } from '../api/document';
 import { DocumentEditor } from '../components/DocumentEditor';
 
 const DocEditorPage = () => {
@@ -12,19 +12,12 @@ const DocEditorPage = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const {
-    data: document,
-    error,
-    isLoading,
-  } = useQuery({
-    queryFn: () => fetchDocument(id),
-    queryKey: ['document', id],
-  });
+  const { data: document, error, isLoading } = useQuery(documentQueryOptions(id));
 
   const deleteMutation = useMutation({
-    mutationFn: () => deleteDocument(id),
+    ...deleteDocumentMutationOptions(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.invalidateQueries({ queryKey: documentsQueryOptions.queryKey });
       navigate({ to: '/' });
     },
   });

@@ -15,7 +15,13 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 
-import { fetchDocument, isDocumentVersionConflict, updateDocument } from '../api/document';
+import {
+  documentQueryKeys,
+  documentsQueryOptions,
+  isDocumentVersionConflict,
+  reloadDocumentMutationOptions,
+  updateDocumentMutationOptions,
+} from '../api/document';
 
 import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';
@@ -63,10 +69,7 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
   const [hasVersionConflict, setHasVersionConflict] = useState(false);
 
   const saveMutation = useMutation({
-    mutationFn: () => {
-      const content = viewRef.current ? serializeContent(viewRef.current) : savedContent;
-      return updateDocument(documentId, { content, title }, savedVersion);
-    },
+    ...updateDocumentMutationOptions(documentId),
     onError: error => {
       if (isDocumentVersionConflict(error)) {
         setHasVersionConflict(true);
@@ -80,13 +83,13 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
       setTitle(doc.title);
       setIsDirty(false);
       setHasVersionConflict(false);
-      queryClient.setQueryData(['document', documentId], doc);
-      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
+      queryClient.invalidateQueries({ queryKey: documentsQueryOptions.queryKey });
     },
   });
 
   const reloadMutation = useMutation({
-    mutationFn: () => fetchDocument(documentId),
+    ...reloadDocumentMutationOptions(documentId),
     onSuccess: doc => {
       setSavedTitle(doc.title);
       setSavedContent(doc.content);
@@ -94,7 +97,7 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
       setTitle(doc.title);
       setIsDirty(false);
       setHasVersionConflict(false);
-      queryClient.setQueryData(['document', documentId], doc);
+      queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
       saveMutation.reset();
 
       if (viewRef.current) {
@@ -181,7 +184,8 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
         <Button
           disabled={!hasUnsavedChanges || saveMutation.isPending}
           onClick={() => {
-            saveMutation.mutate();
+            const content = viewRef.current ? serializeContent(viewRef.current) : savedContent;
+            saveMutation.mutate({ content, title, version: savedVersion });
           }}
           startIcon={<SaveIcon />}
           variant="contained"
