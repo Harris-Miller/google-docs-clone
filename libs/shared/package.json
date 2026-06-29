@@ -10,9 +10,11 @@
   },
   "scripts": {
     "build": "tsc",
-    "lint": "tsc --noEmit"
+    "lint": "eslint . --max-warnings 0"
   },
   "devDependencies": {
-    "typescript": "^5.8.3"
+    "eslint": "^9.39.4",
+    "eslint-config-harris": "^5.1.2",
+    "typescript": "^6.0.3"
   }
 }

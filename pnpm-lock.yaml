@@ -158,9 +158,15 @@ importers:
 
   libs/shared:
     devDependencies:
+      eslint:
+        specifier: ^9.39.4
+        version: 9.39.4(jiti@2.7.0)
+      eslint-config-harris:
+        specifier: ^5.1.2
+        version: 5.1.2(eslint@9.39.4(jiti@2.7.0))(typescript@6.0.3)
       typescript:
-        specifier: ^5.8.3
-        version: 5.9.3
+        specifier: ^6.0.3
+        version: 6.0.3
 
 packages:
 

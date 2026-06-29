@@ -9,7 +9,6 @@ const eslintConfig = defineConfig([
     languageOptions: {
       globals: {
         ...globals.nodeBuiltin,
-        Bun: true,
       },
     },
   },
