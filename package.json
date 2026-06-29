@@ -6,6 +6,7 @@
     "build": "turbo run build",
     "clean": "rimraf --glob 'apps/*/dist' 'libs/*/dist' '**/.turbo'",
     "dev": "turbo run dev db:studio",
+    "docker:dev": "docker compose up postgres redis redisinsight -d",
     "lint": "turbo run lint",
     "local-ci": "turbo run build typecheck lint",
     "typecheck": "turbo run typecheck",

@@ -1,9 +1,7 @@
 import RefreshIcon from '@mui/icons-material/Refresh';
-import SaveIcon from '@mui/icons-material/Save';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -27,6 +25,8 @@ import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';
 import 'prosemirror-view/style/prosemirror.css';
 import './editor.css';
+
+const AUTO_SAVE_DELAY_MS = 2_500; // 2.5 seconds
 
 const parseContent = (html: string) => {
   if (!html) {
@@ -59,43 +59,69 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
 }) => {
   const editorRoot = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const autoSaveTimerRef = useRef<null | ReturnType<typeof setTimeout>>(null);
+  const titleRef = useRef(initialTitle);
+  const savedContentRef = useRef(initialContent);
+  const savedVersionRef = useRef(initialVersion);
+  const hasVersionConflictRef = useRef(false);
+  const scheduleAutoSaveRef = useRef<(() => void) | undefined>(undefined);
   const queryClient = useQueryClient();
 
   const [title, setTitle] = useState(initialTitle);
-  const [savedTitle, setSavedTitle] = useState(initialTitle);
-  const [savedContent, setSavedContent] = useState(initialContent);
-  const [savedVersion, setSavedVersion] = useState(initialVersion);
-  const [isDirty, setIsDirty] = useState(false);
   const [hasVersionConflict, setHasVersionConflict] = useState(false);
 
   const saveMutation = useMutation({
     ...updateDocumentMutationOptions(documentId),
     onError: error => {
       if (isDocumentVersionConflict(error)) {
+        hasVersionConflictRef.current = true;
         setHasVersionConflict(true);
         saveMutation.reset();
       }
     },
     onSuccess: doc => {
-      setSavedTitle(doc.title);
-      setSavedContent(doc.content);
-      setSavedVersion(doc.version);
+      savedContentRef.current = doc.content;
+      savedVersionRef.current = doc.version;
+      titleRef.current = doc.title;
       setTitle(doc.title);
-      setIsDirty(false);
+      hasVersionConflictRef.current = false;
       setHasVersionConflict(false);
       queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
       queryClient.invalidateQueries({ queryKey: documentsQueryOptions.queryKey });
     },
   });
 
+  const scheduleAutoSave = useCallback(() => {
+    if (hasVersionConflictRef.current) {
+      return;
+    }
+
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+
+    autoSaveTimerRef.current = setTimeout(() => {
+      if (hasVersionConflictRef.current) {
+        return;
+      }
+
+      const content = viewRef.current ? serializeContent(viewRef.current) : savedContentRef.current;
+      saveMutation.mutate({ content, title: titleRef.current, version: savedVersionRef.current });
+    }, AUTO_SAVE_DELAY_MS);
+  }, [saveMutation]);
+
+  useEffect(() => {
+    scheduleAutoSaveRef.current = scheduleAutoSave;
+  }, [scheduleAutoSave]);
+
   const reloadMutation = useMutation({
     ...reloadDocumentMutationOptions(documentId),
     onSuccess: doc => {
-      setSavedTitle(doc.title);
-      setSavedContent(doc.content);
-      setSavedVersion(doc.version);
+      savedContentRef.current = doc.content;
+      savedVersionRef.current = doc.version;
+      titleRef.current = doc.title;
       setTitle(doc.title);
-      setIsDirty(false);
+      hasVersionConflictRef.current = false;
       setHasVersionConflict(false);
       queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
       saveMutation.reset();
@@ -111,8 +137,12 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
     },
   });
 
-  const markDirty = useCallback(() => {
-    setIsDirty(true);
+  useEffect(() => {
+    return () => {
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -128,7 +158,7 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
         view.updateState(nextState);
 
         if (transaction.docChanged) {
-          markDirty();
+          scheduleAutoSaveRef.current?.();
         }
       },
       state: EditorState.create({
@@ -143,10 +173,7 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
       view.destroy();
       viewRef.current = null;
     };
-  }, [initialContent, markDirty]);
-
-  const titleDirty = title !== savedTitle;
-  const hasUnsavedChanges = isDirty || titleDirty;
+  }, [initialContent]);
 
   return (
     <Paper
@@ -173,25 +200,16 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
         <TextField
           fullWidth
           onChange={event => {
-            setTitle(event.target.value);
+            const nextTitle = event.target.value;
+            titleRef.current = nextTitle;
+            setTitle(nextTitle);
+            scheduleAutoSave();
           }}
           placeholder="Untitled"
           sx={{ flex: 1 }}
           value={title}
           variant="standard"
         />
-        {hasUnsavedChanges ? <Chip color="warning" label="Unsaved" size="small" variant="outlined" /> : null}
-        <Button
-          disabled={!hasUnsavedChanges || saveMutation.isPending}
-          onClick={() => {
-            const content = viewRef.current ? serializeContent(viewRef.current) : savedContent;
-            saveMutation.mutate({ content, title, version: savedVersion });
-          }}
-          startIcon={<SaveIcon />}
-          variant="contained"
-        >
-          Save
-        </Button>
       </Box>
       {hasVersionConflict ? (
         <Alert
@@ -211,7 +229,7 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
           severity="warning"
           sx={{ mt: 2, mx: 3 }}
         >
-          Someone else saved changes to this document. Reload to see the latest version before saving again.
+          Someone else saved changes to this document. Reload to see the latest version before continuing to edit.
         </Alert>
       ) : null}
       {saveMutation.isError && !hasVersionConflict ? (
