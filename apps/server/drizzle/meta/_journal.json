@@ -15,6 +15,13 @@
       "when": 1782696932435,
       "tag": "0001_replace_automerge_with_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1782772799882,
+      "tag": "0002_fixed_wild_pack",
+      "breakpoints": true
     }
   ]
 }

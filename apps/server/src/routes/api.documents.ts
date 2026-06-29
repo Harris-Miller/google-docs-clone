@@ -2,7 +2,16 @@ import type { CreateDocumentRequest, UpdateDocumentRequest } from '@repo/shared'
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
-import { createDocument, deleteDocument, getDocument, listDocuments, updateDocument } from '../services/documents.ts';
+import {
+  createDocument,
+  deleteDocument,
+  DocumentVersionConflictError,
+  getDocument,
+  listDocuments,
+  parseIfMatchVersion,
+  updateDocumentConditional,
+  updateDocumentUnconditional,
+} from '../services/documents.ts';
 
 export const createDocumentsRoutes = () => {
   const api = new Hono();
@@ -27,8 +36,35 @@ export const createDocumentsRoutes = () => {
   });
 
   api.patch('/documents/:id', async c => {
+    const ifMatchHeader = c.req.header('If-Match');
+    if (ifMatchHeader === undefined || ifMatchHeader.trim() === '') {
+      throw new HTTPException(428, { message: 'If-Match header is required' });
+    }
+
+    const expectedVersion = parseIfMatchVersion(ifMatchHeader);
+    if (expectedVersion === null) {
+      throw new HTTPException(400, { message: 'Invalid If-Match header' });
+    }
+
     const body: UpdateDocumentRequest = await c.req.json();
-    const doc = await updateDocument(c.req.param('id'), body);
+
+    try {
+      const doc = await updateDocumentConditional(c.req.param('id'), body, expectedVersion);
+      if (!doc) {
+        throw new HTTPException(404, { message: 'Document not found' });
+      }
+      return c.json(doc);
+    } catch (error) {
+      if (error instanceof DocumentVersionConflictError) {
+        throw new HTTPException(412, { message: 'Document version conflict' });
+      }
+      throw error;
+    }
+  });
+
+  api.put('/documents/:id', async c => {
+    const body: UpdateDocumentRequest = await c.req.json();
+    const doc = await updateDocumentUnconditional(c.req.param('id'), body);
     if (!doc) {
       throw new HTTPException(404, { message: 'Document not found' });
     }

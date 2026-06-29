@@ -4,6 +4,7 @@ export interface Document {
   id: string;
   title: string;
   updatedAt: string;
+  version: number;
 }
 
 export interface CreateDocumentRequest {

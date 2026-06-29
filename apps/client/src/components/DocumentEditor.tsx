@@ -1,4 +1,6 @@
+import RefreshIcon from '@mui/icons-material/Refresh';
 import SaveIcon from '@mui/icons-material/Save';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
@@ -13,7 +15,7 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 
-import { updateDocument } from '../lib/api';
+import { fetchDocument, isDocumentVersionConflict, updateDocument } from '../lib/api';
 
 import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';
@@ -40,9 +42,15 @@ interface DocumentEditorProps {
   documentId: string;
   initialContent: string;
   initialTitle: string;
+  initialVersion: number;
 }
 
-export const DocumentEditor: FC<DocumentEditorProps> = ({ documentId, initialContent, initialTitle }) => {
+export const DocumentEditor: FC<DocumentEditorProps> = ({
+  documentId,
+  initialContent,
+  initialTitle,
+  initialVersion,
+}) => {
   const editorRoot = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const queryClient = useQueryClient();
@@ -50,20 +58,53 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({ documentId, initialCon
   const [title, setTitle] = useState(initialTitle);
   const [savedTitle, setSavedTitle] = useState(initialTitle);
   const [savedContent, setSavedContent] = useState(initialContent);
+  const [savedVersion, setSavedVersion] = useState(initialVersion);
   const [isDirty, setIsDirty] = useState(false);
+  const [hasVersionConflict, setHasVersionConflict] = useState(false);
 
   const saveMutation = useMutation({
     mutationFn: () => {
       const content = viewRef.current ? serializeContent(viewRef.current) : savedContent;
-      return updateDocument(documentId, { content, title });
+      return updateDocument(documentId, { content, title }, savedVersion);
+    },
+    onError: error => {
+      if (isDocumentVersionConflict(error)) {
+        setHasVersionConflict(true);
+        saveMutation.reset();
+      }
     },
     onSuccess: doc => {
       setSavedTitle(doc.title);
       setSavedContent(doc.content);
+      setSavedVersion(doc.version);
       setTitle(doc.title);
       setIsDirty(false);
+      setHasVersionConflict(false);
       queryClient.setQueryData(['document', documentId], doc);
       queryClient.invalidateQueries({ queryKey: ['documents'] });
+    },
+  });
+
+  const reloadMutation = useMutation({
+    mutationFn: () => fetchDocument(documentId),
+    onSuccess: doc => {
+      setSavedTitle(doc.title);
+      setSavedContent(doc.content);
+      setSavedVersion(doc.version);
+      setTitle(doc.title);
+      setIsDirty(false);
+      setHasVersionConflict(false);
+      queryClient.setQueryData(['document', documentId], doc);
+      saveMutation.reset();
+
+      if (viewRef.current) {
+        const nextState = EditorState.create({
+          doc: parseContent(doc.content),
+          plugins: viewRef.current.state.plugins,
+          schema,
+        });
+        viewRef.current.updateState(nextState);
+      }
     },
   });
 
@@ -148,7 +189,28 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({ documentId, initialCon
           Save
         </Button>
       </Box>
-      {saveMutation.isError ? (
+      {hasVersionConflict ? (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              disabled={reloadMutation.isPending}
+              onClick={() => {
+                reloadMutation.mutate();
+              }}
+              size="small"
+              startIcon={<RefreshIcon />}
+            >
+              Reload
+            </Button>
+          }
+          severity="warning"
+          sx={{ mt: 2, mx: 3 }}
+        >
+          Someone else saved changes to this document. Reload to see the latest version before saving again.
+        </Alert>
+      ) : null}
+      {saveMutation.isError && !hasVersionConflict ? (
         <Box sx={{ color: 'error.main', px: 3, py: 1 }}>
           {saveMutation.error instanceof Error ? saveMutation.error.message : 'Failed to save document'}
         </Box>

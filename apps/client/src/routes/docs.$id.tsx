@@ -72,6 +72,7 @@ const DocEditorPage = () => {
         documentId={document.id}
         initialContent={document.content}
         initialTitle={document.title}
+        initialVersion={document.version}
         key={document.id}
       />
     </Box>

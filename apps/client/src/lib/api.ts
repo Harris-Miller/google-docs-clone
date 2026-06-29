@@ -6,14 +6,29 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export const isDocumentVersionConflict = (error: unknown): error is ApiError => {
+  return error instanceof ApiError && error.status === 412;
+};
+
 api.interceptors.response.use(
   response => response,
   error => {
-    const message =
-      error instanceof AxiosError
-        ? ((error.response?.data as { error?: string } | undefined)?.error ?? error.message)
-        : 'Request failed';
-    return Promise.reject(new Error(message));
+    if (error instanceof AxiosError) {
+      const status = error.response?.status ?? 0;
+      const message = (error.response?.data as { error?: string } | undefined)?.error ?? error.message;
+      return Promise.reject(new ApiError(message, status));
+    }
+    return Promise.reject(new Error('Request failed'));
   },
 );
 
@@ -32,8 +47,15 @@ export const createDocument = async (title?: string): Promise<Document> => {
   return data;
 };
 
-export const updateDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document> => {
-  const { data } = await api.patch<Document>(`/documents/${id}`, body);
+export const updateDocument = async (id: string, body: UpdateDocumentRequest, version: number): Promise<Document> => {
+  const { data } = await api.patch<Document>(`/documents/${id}`, body, {
+    headers: { 'If-Match': String(version) },
+  });
+  return data;
+};
+
+export const replaceDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document> => {
+  const { data } = await api.put<Document>(`/documents/${id}`, body);
   return data;
 };
 
