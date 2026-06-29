@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 
-import { createDocumentsRoutes } from './documents.ts';
+import { createDocumentsRoutes } from './api.documents.ts';
 
 const debug = makeDebug('routes');
 
@@ -14,6 +14,7 @@ export const createApp = () => {
     '*',
     cors({
       allowMethods: ['DELETE', 'GET', 'PATCH', 'POST', 'OPTIONS'],
+      // TODO: Make this more secure
       origin: process.env.CORS_ORIGIN ?? '*',
     }),
   );

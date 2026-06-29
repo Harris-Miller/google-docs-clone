@@ -19,6 +19,7 @@
   },
   "include": [
     "src",
-    "*.ts"
+    "*.ts",
+    "env.d.ts"
   ]
 }

@@ -3,11 +3,15 @@ import makeDebug from 'debug';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 
 import { db } from './db/index.ts';
-import { createApp } from './routes/index.ts';
+import { createApp } from './routes/api.ts';
 
 const debug = makeDebug('server');
 
-const port = Number(process.env.PORT ?? 3000);
+const port = Number(process.env.PORT);
+
+if (Number.isNaN(port)) {
+  throw new Error(`process.env.PORT is not a number: ${process.env.PORT}. Unable to start server.`);
+}
 
 await migrate(db, { migrationsFolder: './drizzle' });
 
