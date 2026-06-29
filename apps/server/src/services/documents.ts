@@ -1,49 +1,45 @@
-import type { Document, CreateDocumentRequest, UpdateDocumentRequest } from "@google-docs/shared";
-import { desc, eq } from "drizzle-orm";
-import type { WebSocketServer } from "ws";
-import { db } from "../db/index.ts";
-import { documents } from "../db/schema.ts";
-import { createAutomergeDocument } from "../automerge/repo.ts";
+import type { AutomergeUrl } from '@automerge/automerge-repo';
+import type { CreateDocumentRequest, Document, UpdateDocumentRequest } from '@repo/shared';
+import { desc, eq } from 'drizzle-orm';
+import type { WebSocketServer } from 'ws';
 
-function toDocument(row: typeof documents.$inferSelect): Document {
+import { createAutomergeDocument } from '../automerge/repo.ts';
+import { db } from '../db/index.ts';
+import { documents } from '../db/schema.ts';
+
+const toDocument = (row: typeof documents.$inferSelect): Document => {
   return {
+    automergeUrl: row.automergeUrl as AutomergeUrl,
+    createdAt: row.createdAt.toISOString(),
     id: row.id,
     title: row.title,
-    automergeUrl: row.automergeUrl,
-    createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
-}
+};
 
-export async function listDocuments(): Promise<Document[]> {
+export const listDocuments = async (): Promise<Document[]> => {
   const rows = await db.select().from(documents).orderBy(desc(documents.updatedAt));
   return rows.map(toDocument);
-}
+};
 
-export async function getDocument(id: string): Promise<Document | null> {
+export const getDocument = async (id: string): Promise<Document | null> => {
   const [row] = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
-  return row ? toDocument(row) : null;
-}
+  return toDocument(row);
+};
 
-export async function createDocument(
-  wss: WebSocketServer,
-  body: CreateDocumentRequest,
-): Promise<Document> {
+export const createDocument = async (wss: WebSocketServer, body: CreateDocumentRequest): Promise<Document> => {
   const automergeUrl = await createAutomergeDocument(wss);
   const [row] = await db
     .insert(documents)
     .values({
-      title: body.title ?? "Untitled",
       automergeUrl,
+      title: body.title ?? 'Untitled',
     })
     .returning();
   return toDocument(row);
-}
+};
 
-export async function updateDocument(
-  id: string,
-  body: UpdateDocumentRequest,
-): Promise<Document | null> {
+export const updateDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document | null> => {
   const [row] = await db
     .update(documents)
     .set({
@@ -52,5 +48,5 @@ export async function updateDocument(
     })
     .where(eq(documents.id, id))
     .returning();
-  return row ? toDocument(row) : null;
-}
+  return toDocument(row);
+};

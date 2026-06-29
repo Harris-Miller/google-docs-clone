@@ -1,41 +1,40 @@
-import type { Document } from "@google-docs/shared";
+import type { Document } from '@repo/shared';
+import axios, { AxiosError } from 'axios';
 
-const apiBase = import.meta.env.PUBLIC_API_URL
-  ? `${import.meta.env.PUBLIC_API_URL}/api`
-  : "/api";
+const apiBase = import.meta.env.PUBLIC_API_URL != null ? `${import.meta.env.PUBLIC_API_URL}/api` : '/api';
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBase}${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init?.headers },
-  });
+const api = axios.create({
+  baseURL: apiBase,
+  headers: { 'Content-Type': 'application/json' },
+});
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(error.error ?? "Request failed");
-  }
+api.interceptors.response.use(
+  response => response,
+  error => {
+    const message =
+      error instanceof AxiosError
+        ? ((error.response?.data as { error?: string } | undefined)?.error ?? error.message)
+        : 'Request failed';
+    return Promise.reject(new Error(message));
+  },
+);
 
-  return response.json() as Promise<T>;
-}
+export const fetchDocuments = async (): Promise<Document[]> => {
+  const { data } = await api.get<Document[]>('/documents');
+  return data;
+};
 
-export function fetchDocuments(): Promise<Document[]> {
-  return request<Document[]>("/documents");
-}
+export const fetchDocument = async (id: string): Promise<Document> => {
+  const { data } = await api.get<Document>(`/documents/${id}`);
+  return data;
+};
 
-export function fetchDocument(id: string): Promise<Document> {
-  return request<Document>(`/documents/${id}`);
-}
+export const createDocument = async (title?: string): Promise<Document> => {
+  const { data } = await api.post<Document>('/documents', { title });
+  return data;
+};
 
-export function createDocument(title?: string): Promise<Document> {
-  return request<Document>("/documents", {
-    method: "POST",
-    body: JSON.stringify({ title }),
-  });
-}
-
-export function updateDocument(id: string, title: string): Promise<Document> {
-  return request<Document>(`/documents/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ title }),
-  });
-}
+export const updateDocument = async (id: string, title?: string): Promise<Document> => {
+  const { data } = await api.patch<Document>(`/documents/${id}`, { title });
+  return data;
+};

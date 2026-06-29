@@ -16,5 +16,8 @@
     "eslint": "^9.39.4",
     "eslint-config-harris": "^5.1.2",
     "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@automerge/automerge-repo": "^2.5.6"
   }
 }

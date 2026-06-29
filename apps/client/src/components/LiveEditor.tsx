@@ -1,53 +1,32 @@
-import { init } from "@automerge/prosemirror";
-import type { DocHandle } from "@automerge/automerge-repo";
-import { useDocHandle, usePresence, useRepo } from "@automerge/automerge-repo-react-hooks";
-import Box from "@mui/material/Box";
-import CircularProgress from "@mui/material/CircularProgress";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import { exampleSetup } from "prosemirror-example-setup";
-import { EditorState } from "prosemirror-state";
-import { EditorView } from "prosemirror-view";
+import type { AutomergeUrl, DocHandle } from '@automerge/automerge-repo';
+import { useDocHandle, usePresence, useRepo } from '@automerge/automerge-repo-react-hooks';
+import { init } from '@automerge/prosemirror';
+import Box from '@mui/material/Box';
+import CircularProgress from '@mui/material/CircularProgress';
+import Paper from '@mui/material/Paper';
+import Typography from '@mui/material/Typography';
+import { exampleSetup } from 'prosemirror-example-setup';
+import { EditorState } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { FC } from 'react';
+
+import { getOrCreatePeerIdentity } from '../lib/presence';
+
 import {
   buildCursorDecorations,
   createPresenceDecorationsPlugin,
   createSelectionPlugin,
   presencePluginKey,
-  type DocPresence,
-} from "./presencePlugin";
-import { getOrCreatePeerIdentity } from "../lib/presence";
-import "prosemirror-example-setup/style/style.css";
-import "prosemirror-menu/style/menu.css";
-import "prosemirror-view/style/prosemirror.css";
-import "./editor.css";
+} from './presencePlugin';
+import type { DocPresence } from './presencePlugin';
 
-interface LiveEditorProps {
-  automergeUrl: string;
-  title: string;
-}
+import 'prosemirror-example-setup/style/style.css';
+import 'prosemirror-menu/style/menu.css';
+import 'prosemirror-view/style/prosemirror.css';
+import './editor.css';
 
-export function LiveEditor({ automergeUrl, title }: LiveEditorProps) {
-  const handle = useDocHandle<{ text: string }>(automergeUrl);
-
-  if (!handle?.isReady()) {
-    return (
-      <Box sx={{ display: "flex", justifyContent: "center", p: 6 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-
-  return <LiveEditorInner handle={handle} title={title} />;
-}
-
-function LiveEditorInner({
-  handle,
-  title,
-}: {
-  handle: DocHandle<{ text: string }>;
-  title: string;
-}) {
+const LiveEditorInner: FC<{ handle: DocHandle<{ text: string }>; title: string }> = ({ handle, title }) => {
   const editorRoot = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const repo = useRepo();
@@ -55,7 +34,7 @@ function LiveEditorInner({
 
   const initialPresence = useMemo<DocPresence>(
     () => ({
-      cursor: { head: 0, anchor: 0, name: identity.name, color: identity.color },
+      cursor: { anchor: 0, color: identity.color, head: 0, name: identity.name },
     }),
     [identity],
   );
@@ -67,27 +46,31 @@ function LiveEditorInner({
 
   const onSelectionChange = useCallback(
     (from: number, to: number) => {
-      update("cursor", {
-        head: to,
+      update('cursor', {
         anchor: from,
-        name: identity.name,
         color: identity.color,
+        head: to,
+        name: identity.name,
       });
     },
     [update, identity],
   );
 
   useEffect(() => {
-    if (!editorRoot.current || !handle?.isReady() || viewRef.current) return;
+    if (!editorRoot.current || !handle.isReady() || viewRef.current) {
+      // for consistent return type
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
+      return () => {};
+    }
 
-    const { pmDoc: doc, schema, plugin: automergePlugin } = init(handle, ["text"]);
+    const { pmDoc: doc, schema, plugin: automergePlugin } = init(handle, ['text']);
     const plugins = exampleSetup({ schema });
     plugins.push(automergePlugin);
     plugins.push(createSelectionPlugin(onSelectionChange));
     plugins.push(createPresenceDecorationsPlugin());
 
     const view = new EditorView(editorRoot.current, {
-      state: EditorState.create({ schema, plugins, doc }),
+      state: EditorState.create({ doc, plugins, schema }),
     });
     viewRef.current = view;
 
@@ -99,7 +82,7 @@ function LiveEditorInner({
 
   useEffect(() => {
     const view = viewRef.current;
-    if (!view || !handle) return;
+    if (view == null) return;
 
     const decorations = buildCursorDecorations(view.state.doc, peerStates, repo.peerId);
     const tr = view.state.tr.setMeta(presencePluginKey, decorations);
@@ -111,19 +94,40 @@ function LiveEditorInner({
       elevation={0}
       sx={{
         border: 1,
-        borderColor: "divider",
-        minHeight: "70vh",
-        display: "flex",
-        flexDirection: "column",
+        borderColor: 'divider',
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: '70vh',
       }}
     >
-      <Box sx={{ px: 3, py: 2, borderBottom: 1, borderColor: "divider" }}>
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 3, py: 2 }}>
         <Typography variant="h5">{title}</Typography>
-        <Typography variant="caption" color="text.secondary">
+        <Typography color="text.secondary" variant="caption">
           Editing as {identity.name}
         </Typography>
       </Box>
-      <Box ref={editorRoot} className="prosemirror-editor" sx={{ flex: 1, px: 2, py: 1 }} />
+      <Box className="prosemirror-editor" ref={editorRoot} sx={{ flex: 1, px: 2, py: 1 }} />
     </Paper>
   );
+};
+
+interface LiveEditorProps {
+  automergeUrl: AutomergeUrl;
+  title: string;
 }
+
+export const LiveEditor: FC<LiveEditorProps> = ({ automergeUrl, title }) => {
+  const handle = useDocHandle<{ text: string }>(automergeUrl);
+
+  // strictly do `handle == null` for type narrowing
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-boolean-literal-compare
+  if (handle == null || handle.isReady() === false) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 6 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
+  return <LiveEditorInner handle={handle} title={title} />;
+};

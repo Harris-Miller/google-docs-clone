@@ -1,8 +1,10 @@
+import type { AutomergeUrl } from '@automerge/automerge-repo';
+
 export interface Document {
+  automergeUrl: AutomergeUrl;
+  createdAt: string;
   id: string;
   title: string;
-  automergeUrl: string;
-  createdAt: string;
   updatedAt: string;
 }
 
@@ -15,12 +17,12 @@ export interface UpdateDocumentRequest {
 }
 
 export interface CursorPresence {
-  type: "cursor";
-  peerId: string;
-  name: string;
+  anchor: number;
   color: string;
   head: number;
-  anchor: number;
+  name: string;
+  peerId: string;
+  type: 'cursor';
 }
 
-export const API_BASE = "/api";
+export const API_BASE = '/api';

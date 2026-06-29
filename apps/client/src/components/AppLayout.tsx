@@ -1,28 +1,28 @@
-import AppBar from "@mui/material/AppBar";
-import Box from "@mui/material/Box";
-import Container from "@mui/material/Container";
-import Toolbar from "@mui/material/Toolbar";
-import Typography from "@mui/material/Typography";
-import DescriptionIcon from "@mui/icons-material/Description";
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import DescriptionIcon from '@mui/icons-material/Description';
+import AppBar from '@mui/material/AppBar';
+import Box from '@mui/material/Box';
+import Container from '@mui/material/Container';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import { Link } from '@tanstack/react-router';
+import type { FC, PropsWithChildren } from 'react';
 
-export function AppLayout({ children }: { children: ReactNode }) {
+export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-      <AppBar position="static" elevation={0} sx={{ bgcolor: "white", color: "text.primary" }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <AppBar elevation={0} position="static" sx={{ bgcolor: 'white', color: 'text.primary' }}>
         <Toolbar>
-          <DescriptionIcon sx={{ color: "primary.main", mr: 1 }} />
+          <DescriptionIcon sx={{ color: 'primary.main', mr: 1 }} />
           <Typography
             component={Link}
+            sx={{
+              color: 'inherit',
+              flexGrow: 1,
+              fontWeight: 500,
+              textDecoration: 'none',
+            }}
             to="/"
             variant="h6"
-            sx={{
-              flexGrow: 1,
-              textDecoration: "none",
-              color: "inherit",
-              fontWeight: 500,
-            }}
           >
             Docs
           </Typography>
@@ -33,4 +33,4 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </Container>
     </Box>
   );
-}
+};

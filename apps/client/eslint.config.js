@@ -1,13 +1,10 @@
-import { defineConfig } from 'eslint/config';
+import { defineConfig, globalIgnores } from 'eslint/config';
 import harrisConfig from 'eslint-config-harris';
 import globals from 'eslint-config-harris/globals';
 
 const eslintConfig = defineConfig([
   ...harrisConfig,
-  globalIgnores([
-    'dist',
-    'coverage',
-  ]),
+  globalIgnores(['dist', 'coverage']),
   {
     files: ['*.js', '*.ts'],
     languageOptions: {
@@ -22,6 +19,7 @@ const eslintConfig = defineConfig([
   },
   {
     rules: {
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
       'no-console': 'off',
       'prefer-arrow/prefer-arrow-functions': 'off',
     },
