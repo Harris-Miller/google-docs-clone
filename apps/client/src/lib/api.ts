@@ -2,7 +2,7 @@ import type { Document, UpdateDocumentRequest } from '@repo/shared';
 import axios, { AxiosError } from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: `${import.meta.env.PUBLIC_SERVER_URL}/api`,
   headers: { 'Content-Type': 'application/json' },
 });
 

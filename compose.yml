@@ -46,11 +46,11 @@ services:
       context: .
       target: server
     ports:
-      - "3001:3001"
+      - "3000:3000"
     environment:
-      PORT: 3001
+      PORT: 3000
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/google_docs
-      CORS_ORIGIN: http://localhost:3000
+      CORS_ORIGIN: http://localhost:5173
       AUTOMERGE_DATA_DIR: /data/automerge
     volumes:
       - automerge_data:/data/automerge
@@ -62,10 +62,9 @@ services:
     build:
       context: .
       target: client
+      args:
+        PUBLIC_SERVER_URL: http://localhost:3000
     ports:
-      - "3000:3000"
-    environment:
-      PUBLIC_API_URL: http://localhost:3001
-      PUBLIC_WS_URL: ws://localhost:3001
+      - "5173:5173"
     depends_on:
       - server

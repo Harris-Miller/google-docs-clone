@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "DEBUG=* node --watch src/main.ts",
+    "dev": "DEBUG=* node --env-file=.env --watch src/main.ts",
     "start": "node src/main.ts",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
