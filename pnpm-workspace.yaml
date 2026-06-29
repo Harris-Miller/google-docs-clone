@@ -6,3 +6,9 @@ syncInjectedDepsAfterScripts:
   - build
 
 injectWorkspacePackages: true
+
+allowBuilds:
+  cbor-extract: true
+  core-js: true
+  esbuild: false
+  unrs-resolver: true
