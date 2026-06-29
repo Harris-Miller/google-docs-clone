@@ -41,7 +41,7 @@ importers:
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.7))(@types/react@19.2.17)(react@19.2.7)
       '@google-docs/shared':
         specifier: workspace:*
-        version: link:../../packages/shared
+        version: link:../../libs/shared
       '@mui/icons-material':
         specifier: ^7.1.2
         version: 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.7))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.17)(react@19.2.7))(@types/react@19.2.17)(react@19.2.7))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(@types/react@19.2.17)(react@19.2.7)
@@ -111,7 +111,7 @@ importers:
         version: 2.5.6
       '@google-docs/shared':
         specifier: workspace:*
-        version: link:../../packages/shared
+        version: link:../../libs/shared
       '@hono/node-server':
         specifier: ^1.14.4
         version: 1.19.14(hono@4.12.27)
@@ -144,7 +144,7 @@ importers:
         specifier: ^5.8.3
         version: 5.9.3
 
-  packages/shared:
+  libs/shared:
     devDependencies:
       typescript:
         specifier: ^5.8.3
