@@ -1,22 +1,27 @@
 {
   "name": "google-docs-clone",
   "private": true,
+  "packageManager": "pnpm@10.12.1",
   "scripts": {
     "build": "turbo run build",
+    "clean": "rimraf --glob 'apps/*/dist' 'libs/*/dist' '**/.turbo'",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "local-ci": "turbo run build typecheck lint",
+    "typecheck": "turbo run typecheck",
     "db:generate": "pnpm --filter server db:generate",
     "db:migrate": "pnpm --filter server db:migrate"
   },
   "devDependencies": {
+    "rimraf": "^6.1.3",
     "turbo": "^2.5.4",
     "typescript": "^5.8.3"
   },
-  "packageManager": "pnpm@10.12.1",
-  "engines": {
-    "node": ">=22"
-  },
   "pnpm": {
-    "onlyBuiltDependencies": ["esbuild", "cbor-extract", "core-js"]
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "cbor-extract",
+      "core-js"
+    ]
   }
 }

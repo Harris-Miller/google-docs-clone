@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "lint": "tsc --noEmit",
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
@@ -16,8 +16,8 @@
     "@automerge/automerge-repo": "^2.5.6",
     "@automerge/automerge-repo-network-websocket": "^2.5.6",
     "@automerge/automerge-repo-storage-nodefs": "^2.5.6",
-    "@repo/shared": "workspace:*",
     "@hono/node-server": "^1.14.4",
+    "@repo/shared": "workspace:*",
     "drizzle-orm": "^0.44.2",
     "hono": "^4.8.3",
     "postgres": "^3.4.7",
@@ -27,7 +27,8 @@
     "@types/node": "^22.15.32",
     "@types/ws": "^8.18.1",
     "drizzle-kit": "^0.31.1",
-    "tsx": "^4.20.3",
-    "typescript": "^5.8.3"
+    "eslint": "^9.39.4",
+    "eslint-config-harris": "^5.1.2",
+    "typescript": "^6.0.3"
   }
 }

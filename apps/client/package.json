@@ -8,7 +8,8 @@
     "dev": "rsbuild dev",
     "generate-routes": "tsr generate",
     "preview": "rsbuild preview",
-    "lint": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
     "watch-routes": "tsr watch"
   },
   "dependencies": {
@@ -19,9 +20,9 @@
     "@automerge/prosemirror": "^0.2.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
-    "@repo/shared": "workspace:*",
     "@mui/icons-material": "^7.1.2",
     "@mui/material": "^7.1.2",
+    "@repo/shared": "workspace:*",
     "@tanstack/react-query": "^5.81.5",
     "@tanstack/react-router": "^1.121.34",
     "prosemirror-example-setup": "^1.2.3",
@@ -30,8 +31,7 @@
     "prosemirror-state": "^1.4.3",
     "prosemirror-view": "^1.39.3",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "serve": "^14.2.4"
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@rsbuild/core": "^1.4.3",
@@ -40,6 +40,8 @@
     "@tanstack/router-plugin": "^1.121.34",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
-    "typescript": "^5.8.3"
+    "eslint": "^9.39.4",
+    "eslint-config-harris": "^5.1.2",
+    "typescript": "^6.0.3"
   }
 }
