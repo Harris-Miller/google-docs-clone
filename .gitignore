@@ -1,5 +1,6 @@
 node_modules
 dist
+.vscode
 .turbo
 .tanstack
 .env
@@ -7,4 +8,3 @@ dist
 *.log
 .DS_Store
 apps/server/.automerge-data
-apps/server/drizzle/meta
