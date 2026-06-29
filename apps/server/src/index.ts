@@ -2,9 +2,9 @@ import { serve } from "@hono/node-server";
 import { createServer } from "node:http";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { WebSocketServer } from "ws";
-import { getRepo } from "./automerge/repo.js";
-import { db } from "./db/index.js";
-import { createApp } from "./routes/index.js";
+import { getRepo } from "./automerge/repo.ts";
+import { db } from "./db/index.ts";
+import { createApp } from "./routes/index.ts";
 
 const port = Number(process.env.PORT ?? 3001);
 

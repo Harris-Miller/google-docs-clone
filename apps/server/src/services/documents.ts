@@ -1,9 +1,9 @@
 import type { Document, CreateDocumentRequest, UpdateDocumentRequest } from "@google-docs/shared";
 import { desc, eq } from "drizzle-orm";
 import type { WebSocketServer } from "ws";
-import { db } from "../db/index.js";
-import { documents } from "../db/schema.js";
-import { createAutomergeDocument } from "../automerge/repo.js";
+import { db } from "../db/index.ts";
+import { documents } from "../db/schema.ts";
+import { createAutomergeDocument } from "../automerge/repo.ts";
 
 function toDocument(row: typeof documents.$inferSelect): Document {
   return {

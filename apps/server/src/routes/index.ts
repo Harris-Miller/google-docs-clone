@@ -7,7 +7,7 @@ import {
   getDocument,
   listDocuments,
   updateDocument,
-} from "../services/documents.js";
+} from "../services/documents.ts";
 
 export function createApiRoutes(wss: WebSocketServer) {
   const api = new Hono();

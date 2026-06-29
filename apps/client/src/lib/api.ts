@@ -6,8 +6,8 @@ const apiBase = import.meta.env.PUBLIC_API_URL
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${apiBase}${path}`, {
-    headers: { "Content-Type": "application/json", ...init?.headers },
     ...init,
+    headers: { "Content-Type": "application/json", ...init?.headers },
   });
 
   if (!response.ok) {
