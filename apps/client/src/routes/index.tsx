@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 
-import { createDocument, fetchDocuments } from '../lib/api';
+import { createDocument, fetchDocuments } from '../api/document';
 
 const LandingPage = () => {
   const navigate = useNavigate();

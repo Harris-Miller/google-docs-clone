@@ -4,8 +4,8 @@ import { Box, Button, CircularProgress, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
 
+import { deleteDocument, fetchDocument } from '../api/document';
 import { DocumentEditor } from '../components/DocumentEditor';
-import { deleteDocument, fetchDocument } from '../lib/api';
 
 const DocEditorPage = () => {
   const { id } = useParams({ from: '/docs/$id' });

@@ -15,7 +15,7 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
 
-import { fetchDocument, isDocumentVersionConflict, updateDocument } from '../lib/api';
+import { fetchDocument, isDocumentVersionConflict, updateDocument } from '../api/document';
 
 import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';

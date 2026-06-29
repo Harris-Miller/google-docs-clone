@@ -11,7 +11,7 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { FC } from 'react';
 
-import { getOrCreatePeerIdentity } from '../lib/presence';
+import { getOrCreatePeerIdentity } from '../automerge/presence';
 
 import {
   buildCursorDecorations,
