@@ -1,4 +1,4 @@
-import type { Document } from '@repo/shared';
+import type { Document, UpdateDocumentRequest } from '@repo/shared';
 import axios, { AxiosError } from 'axios';
 
 const api = axios.create({
@@ -32,7 +32,11 @@ export const createDocument = async (title?: string): Promise<Document> => {
   return data;
 };
 
-export const updateDocument = async (id: string, title?: string): Promise<Document> => {
-  const { data } = await api.patch<Document>(`/documents/${id}`, { title });
+export const updateDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document> => {
+  const { data } = await api.patch<Document>(`/documents/${id}`, body);
   return data;
+};
+
+export const deleteDocument = async (id: string): Promise<void> => {
+  await api.delete(`/documents/${id}`);
 };

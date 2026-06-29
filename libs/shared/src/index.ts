@@ -1,7 +1,5 @@
-import type { AutomergeUrl } from '@automerge/automerge-repo';
-
 export interface Document {
-  automergeUrl: AutomergeUrl;
+  content: string;
   createdAt: string;
   id: string;
   title: string;
@@ -9,10 +7,12 @@ export interface Document {
 }
 
 export interface CreateDocumentRequest {
+  content?: string;
   title?: string;
 }
 
 export interface UpdateDocumentRequest {
+  content?: string;
   title?: string;
 }
 

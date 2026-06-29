@@ -19,8 +19,8 @@ const LandingPage = () => {
 
   const {
     data: documents,
-    isLoading,
     error,
+    isLoading,
   } = useQuery({
     queryFn: fetchDocuments,
     queryKey: ['documents'],

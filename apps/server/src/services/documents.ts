@@ -1,15 +1,12 @@
-import type { AutomergeUrl } from '@automerge/automerge-repo';
 import type { CreateDocumentRequest, Document, UpdateDocumentRequest } from '@repo/shared';
 import { desc, eq } from 'drizzle-orm';
-import type { WebSocketServer } from 'ws';
 
-import { createAutomergeDocument } from '../automerge/repo.ts';
 import { db } from '../db/index.ts';
 import { documents } from '../db/schema.ts';
 
 const toDocument = (row: typeof documents.$inferSelect): Document => {
   return {
-    automergeUrl: row.automergeUrl as AutomergeUrl,
+    content: row.content,
     createdAt: row.createdAt.toISOString(),
     id: row.id,
     title: row.title,
@@ -23,16 +20,19 @@ export const listDocuments = async (): Promise<Document[]> => {
 };
 
 export const getDocument = async (id: string): Promise<Document | null> => {
-  const [row] = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
+  const rows = await db.select().from(documents).where(eq(documents.id, id)).limit(1);
+  if (rows.length === 0) {
+    return null;
+  }
+  const [row] = rows;
   return toDocument(row);
 };
 
-export const createDocument = async (wss: WebSocketServer, body: CreateDocumentRequest): Promise<Document> => {
-  const automergeUrl = await createAutomergeDocument(wss);
+export const createDocument = async (body: CreateDocumentRequest): Promise<Document> => {
   const [row] = await db
     .insert(documents)
     .values({
-      automergeUrl,
+      content: body.content ?? '',
       title: body.title ?? 'Untitled',
     })
     .returning();
@@ -40,13 +40,23 @@ export const createDocument = async (wss: WebSocketServer, body: CreateDocumentR
 };
 
 export const updateDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document | null> => {
-  const [row] = await db
+  const rows = await db
     .update(documents)
     .set({
       ...(body.title !== undefined ? { title: body.title } : {}),
+      ...(body.content !== undefined ? { content: body.content } : {}),
       updatedAt: new Date(),
     })
     .where(eq(documents.id, id))
     .returning();
+  if (rows.length === 0) {
+    return null;
+  }
+  const [row] = rows;
   return toDocument(row);
+};
+
+export const deleteDocument = async (id: string): Promise<boolean> => {
+  const rows = await db.delete(documents).where(eq(documents.id, id)).returning({ id: documents.id });
+  return rows.length > 0;
 };

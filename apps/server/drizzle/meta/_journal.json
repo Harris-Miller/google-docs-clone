@@ -8,6 +8,13 @@
       "when": 1782696932434,
       "tag": "0000_tiny_newton_destine",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782696932435,
+      "tag": "0001_replace_automerge_with_content",
+      "breakpoints": true
     }
   ]
 }

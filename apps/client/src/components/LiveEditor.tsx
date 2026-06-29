@@ -63,7 +63,7 @@ const LiveEditorInner: FC<{ handle: DocHandle<{ text: string }>; title: string }
       return () => {};
     }
 
-    const { pmDoc: doc, schema, plugin: automergePlugin } = init(handle, ['text']);
+    const { plugin: automergePlugin, pmDoc: doc, schema } = init(handle, ['text']);
     const plugins = exampleSetup({ schema });
     plugins.push(automergePlugin);
     plugins.push(createSelectionPlugin(onSelectionChange));

@@ -6,7 +6,7 @@ import type { WebSocketServer } from 'ws';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-let repo: Repo | null = null;
+let repo: null | Repo = null;
 
 export const getRepo = async (wss: WebSocketServer): Promise<Repo> => {
   if (repo) return repo;

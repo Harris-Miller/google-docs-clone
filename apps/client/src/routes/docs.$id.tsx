@@ -1,20 +1,32 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { Box, Button, CircularProgress, Typography } from '@mui/material';
-import { useQuery } from '@tanstack/react-query';
-import { createFileRoute, Link, useParams } from '@tanstack/react-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
 
-import { LiveEditor } from '../components/LiveEditor';
-import { fetchDocument } from '../lib/api';
+import { DocumentEditor } from '../components/DocumentEditor';
+import { deleteDocument, fetchDocument } from '../lib/api';
 
 const DocEditorPage = () => {
   const { id } = useParams({ from: '/docs/$id' });
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
   const {
     data: document,
-    isLoading,
     error,
+    isLoading,
   } = useQuery({
     queryFn: () => fetchDocument(id),
     queryKey: ['document', id],
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteDocument(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
+      navigate({ to: '/' });
+    },
   });
 
   if (isLoading) {
@@ -40,10 +52,28 @@ const DocEditorPage = () => {
 
   return (
     <Box>
-      <Button component={Link} startIcon={<ArrowBackIcon />} sx={{ mb: 2 }} to="/">
-        All documents
-      </Button>
-      <LiveEditor automergeUrl={document.automergeUrl} title={document.title} />
+      <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+        <Button component={Link} startIcon={<ArrowBackIcon />} to="/">
+          All documents
+        </Button>
+        <Button
+          color="error"
+          disabled={deleteMutation.isPending}
+          onClick={() => {
+            deleteMutation.mutate();
+          }}
+          startIcon={<DeleteIcon />}
+          variant="outlined"
+        >
+          Delete
+        </Button>
+      </Box>
+      <DocumentEditor
+        documentId={document.id}
+        initialContent={document.content}
+        initialTitle={document.title}
+        key={document.id}
+      />
     </Box>
   );
 };

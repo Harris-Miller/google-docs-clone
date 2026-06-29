@@ -14,7 +14,7 @@ export type DocPresence = {
 };
 
 export const createSelectionPlugin = (onSelectionChange: (from: number, to: number) => void) => {
-  let broadcastTimer: ReturnType<typeof setTimeout> | null = null;
+  let broadcastTimer: null | ReturnType<typeof setTimeout> = null;
 
   return new Plugin({
     view(view) {

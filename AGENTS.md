@@ -15,8 +15,8 @@
   * If any files in `apps/client/src/routes` get updated, run `pnpm run generate-routes` to update `routerTree.gen.ts`
 
 #### Rules to apply only to apps/client
-* type all react function components with `FC`
-* use React's `PropsWithChildren` utility type for components that accept child components
+* Type all react function components with `FC`
+* Use React's `PropsWithChildren` utility type for components that accept child components
 
 
 
@@ -33,6 +33,9 @@
 * A project to share types and code used by both apps/client and apps/server
 
 ## General Rules
+
+## Code
+* Before considering any code change complete, ensure it would pass `pnpm run typecheck` and `pnpm run lint` with zero errors and zero warnings. Fix any type or lint issues before finishing.
 
 ### Git
 * Whenever a `git commit` or `git rebase` is performed, ALWAYS include `--author="harris-ai-agent <harrismillerconsulting+ai_agent@gmail.com>`

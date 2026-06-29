@@ -1,7 +1,7 @@
 import { pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const documents = pgTable('documents', {
-  automergeUrl: text('automerge_url').notNull(),
+  content: text('content').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   id: uuid('id').primaryKey().defaultRandom(),
   title: text('title').notNull().default('Untitled'),

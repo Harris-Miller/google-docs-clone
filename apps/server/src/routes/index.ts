@@ -3,13 +3,12 @@ import makeDebug from 'debug';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
-import type { WebSocketServer } from 'ws';
 
-import { createDocument, getDocument, listDocuments, updateDocument } from '../services/documents.ts';
+import { createDocument, deleteDocument, getDocument, listDocuments, updateDocument } from '../services/documents.ts';
 
 const debug = makeDebug('routes');
 
-export const createApiRoutes = (wss: WebSocketServer) => {
+export const createApiRoutes = () => {
   const api = new Hono();
 
   api.get('/documents', async c => {
@@ -27,7 +26,7 @@ export const createApiRoutes = (wss: WebSocketServer) => {
 
   api.post('/documents', async c => {
     const body = (await c.req.json().catch(() => ({}))) as CreateDocumentRequest;
-    const doc = await createDocument(wss, body);
+    const doc = await createDocument(body);
     return c.json(doc, 201);
   });
 
@@ -40,23 +39,31 @@ export const createApiRoutes = (wss: WebSocketServer) => {
     return c.json(doc);
   });
 
+  api.delete('/documents/:id', async c => {
+    const deleted = await deleteDocument(c.req.param('id'));
+    if (!deleted) {
+      throw new HTTPException(404, { message: 'Document not found' });
+    }
+    return c.body(null, 204);
+  });
+
   return api;
 };
 
-export const createApp = (wss: WebSocketServer) => {
+export const createApp = () => {
   const app = new Hono();
 
   app.use(
     '*',
     cors({
-      allowMethods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+      allowMethods: ['DELETE', 'GET', 'PATCH', 'POST', 'OPTIONS'],
       origin: process.env.CORS_ORIGIN ?? '*',
     }),
   );
 
   app.get('/health', c => c.json({ status: 'ok' }));
 
-  app.route('/api', createApiRoutes(wss));
+  app.route('/api', createApiRoutes());
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) {
