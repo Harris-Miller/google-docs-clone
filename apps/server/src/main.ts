@@ -13,7 +13,7 @@ import { createApp } from './routes/index.ts';
 
 const debug = makeDebug('server');
 
-const port = Number(process.env.PORT ?? 3001);
+const port = Number(process.env.PORT ?? 3000);
 
 await migrate(db, { migrationsFolder: './drizzle' });
 

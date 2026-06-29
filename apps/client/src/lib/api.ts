@@ -1,10 +1,8 @@
 import type { Document } from '@repo/shared';
 import axios, { AxiosError } from 'axios';
 
-const apiBase = import.meta.env.PUBLIC_API_URL != null ? `${import.meta.env.PUBLIC_API_URL}/api` : '/api';
-
 const api = axios.create({
-  baseURL: apiBase,
+  baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 

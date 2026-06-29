@@ -1,9 +1,0 @@
-/* eslint-disable */
-interface ImportMetaEnv {
-  readonly PUBLIC_API_URL?: string;
-  readonly PUBLIC_WS_URL?: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
