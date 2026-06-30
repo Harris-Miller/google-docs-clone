@@ -4,13 +4,15 @@ import { LogLayer } from 'loglayer';
 import { pino } from 'pino';
 import { serializeError } from 'serialize-error';
 
+import './telemetry-init.ts';
+
 const isProd = process.env.NODE_ENV === 'production';
 
 const level = process.env.LOG_LEVEL ?? (isProd ? 'info' : 'debug');
 
 const pinoLogger = pino({
   level,
-  ...(isProd ? {} : { transport: { target: 'pino-pretty' } }),
+  transport: { target: 'pino-pretty' },
 });
 
 export const logger = new LogLayer({

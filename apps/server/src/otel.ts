@@ -6,19 +6,23 @@ import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 
 let sdk: NodeSDK | undefined;
+let started = false;
 
 export const isTelemetryEnabled = (): boolean => process.env.OTEL_EXPORTER_OTLP_ENDPOINT != null;
 
 export const startTelemetry = (): void => {
-  if (!isTelemetryEnabled()) {
+  if (started || !isTelemetryEnabled()) {
     return;
   }
+
+  started = true;
 
   sdk = new NodeSDK({
     logRecordProcessors: [new BatchLogRecordProcessor(new OTLPLogExporter())],
     metricReader: new PeriodicExportingMetricReader({
       exporter: new OTLPMetricExporter(),
     }),
+    serviceName: process.env.OTEL_SERVICE_NAME,
     traceExporter: new OTLPTraceExporter(),
   });
 

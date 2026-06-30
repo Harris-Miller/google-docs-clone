@@ -2,6 +2,12 @@ packages:
   - 'apps/*'
   - 'libs/*'
 
+catalog:
+  '@opentelemetry/api-logs': '^0.219.0'
+
+overrides:
+  '@opentelemetry/api-logs': 'catalog:'
+
 syncInjectedDepsAfterScripts:
   - build
 

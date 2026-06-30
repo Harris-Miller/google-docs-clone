@@ -5,7 +5,7 @@ import type { Server as HttpServer } from 'node:http';
 
 import { db } from './db/index.ts';
 import { logger } from './logger.ts';
-import { shutdownTelemetry, startTelemetry } from './otel.ts';
+import { shutdownTelemetry } from './otel.ts';
 import { initRealtime } from './realtime/io.ts';
 import { createApp } from './routes/api.ts';
 
@@ -16,8 +16,6 @@ if (Number.isNaN(port)) {
 }
 
 await migrate(db, { migrationsFolder: './drizzle' });
-
-startTelemetry();
 
 const shutdown = async (signal: string): Promise<void> => {
   logger.withMetadata({ signal }).info('Shutting down');
