@@ -23,10 +23,12 @@ export const initRealtime = (httpServer: HttpServer): void => {
   });
 };
 
-export const broadcastDocumentUpdate = (doc: Document): void => {
+export const broadcastDocumentUpdate = (doc: Document, exceptSocketId?: string): void => {
   if (io == null) {
     throw new Error('Realtime server is not initialized');
   }
 
-  io.to(doc.id).emit('document:updated', doc);
+  const room = io.to(doc.id);
+  const target = exceptSocketId != null && exceptSocketId !== '' ? room.except(exceptSocketId) : room;
+  target.emit('document:updated', doc);
 };

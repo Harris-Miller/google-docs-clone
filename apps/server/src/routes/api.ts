@@ -13,7 +13,7 @@ export const createApp = () => {
   app.use(
     '*',
     cors({
-      allowHeaders: ['Content-Type', 'If-Match'],
+      allowHeaders: ['Content-Type', 'If-Match', 'X-Socket-Id'],
       allowMethods: ['DELETE', 'GET', 'PATCH', 'POST', 'PUT', 'OPTIONS'],
       // TODO: Make this more secure
       origin: process.env.CORS_ORIGIN ?? '*',

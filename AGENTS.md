@@ -17,6 +17,7 @@
 * The client library used is mui. Use the in-repo mui skills as needed
   * When importing components, group them in a single `import {} from '@mui/material';`
   * imports from `@mui/icons-material` should be individual
+* `socket.io-client` is used for realtime communication. Ref: https://socket.io/docs/v4/client-api/
 
 #### Rules to apply only to apps/client
 
@@ -30,7 +31,7 @@
   * `apps/server/drizzle` contains generated code. This folder should never have manual updates.
     * `pnpm run db:generate` is used to update/add to this directory, and should be run after any principle edits are made in the `apps/server/src/db` directory
     * `pnpm run db:migrate` will be needed after generation. You are allowed to run that, but always ask first
-*
+* `socket.io` is used for realtime communication. Ref: https://socket.io/docs/v4/server-api/
 
 ### libs/shared
 

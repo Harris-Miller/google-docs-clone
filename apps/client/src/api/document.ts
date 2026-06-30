@@ -2,6 +2,7 @@ import type { Document, UpdateDocumentRequest } from '@repo/shared';
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
 
 import { api, ApiError } from './api.utils';
+import { socket } from './socket';
 
 export const documentQueryKeys = {
   all: ['documents'] as const,
@@ -27,15 +28,21 @@ export const createDocument = async (title?: string): Promise<Document> => {
   return data;
 };
 
+const socketIdHeader = (): Record<string, string> => {
+  return socket.id != null && socket.id !== '' ? { 'X-Socket-Id': socket.id } : {};
+};
+
 export const updateDocument = async (id: string, body: UpdateDocumentRequest, version: number): Promise<Document> => {
   const { data } = await api.patch<Document>(`/documents/${id}`, body, {
-    headers: { 'If-Match': String(version) },
+    headers: { 'If-Match': String(version), ...socketIdHeader() },
   });
   return data;
 };
 
 export const replaceDocument = async (id: string, body: UpdateDocumentRequest): Promise<Document> => {
-  const { data } = await api.put<Document>(`/documents/${id}`, body);
+  const { data } = await api.put<Document>(`/documents/${id}`, body, {
+    headers: socketIdHeader(),
+  });
   return data;
 };
 

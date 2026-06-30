@@ -54,7 +54,7 @@ export const createDocumentsRoutes = () => {
       if (!doc) {
         throw new HTTPException(404, { message: 'Document not found' });
       }
-      broadcastDocumentUpdate(doc);
+      broadcastDocumentUpdate(doc, c.req.header('X-Socket-Id'));
       return c.json(doc);
     } catch (error) {
       if (error instanceof DocumentVersionConflictError) {
@@ -70,7 +70,7 @@ export const createDocumentsRoutes = () => {
     if (!doc) {
       throw new HTTPException(404, { message: 'Document not found' });
     }
-    broadcastDocumentUpdate(doc);
+    broadcastDocumentUpdate(doc, c.req.header('X-Socket-Id'));
     return c.json(doc);
   });
 
