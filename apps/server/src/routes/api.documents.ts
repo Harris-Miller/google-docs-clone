@@ -2,6 +2,7 @@ import type { CreateDocumentRequest, UpdateDocumentRequest } from '@repo/shared'
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
+import { logger } from '../logger.ts';
 import { broadcastDocumentUpdate } from '../realtime/io.ts';
 import {
   createDocument,
@@ -19,24 +20,30 @@ export const createDocumentsRoutes = () => {
 
   api.get('/documents', async c => {
     const docs = await listDocuments();
+    logger.withMetadata({ count: docs.length }).debug('Listed documents');
     return c.json(docs);
   });
 
   api.get('/documents/:id', async c => {
-    const doc = await getDocument(c.req.param('id'));
+    const documentId = c.req.param('id');
+    const doc = await getDocument(documentId);
     if (!doc) {
+      logger.withMetadata({ documentId }).warn('Document not found');
       throw new HTTPException(404, { message: 'Document not found' });
     }
+    logger.withMetadata({ documentId, version: doc.version }).debug('Fetched document');
     return c.json(doc);
   });
 
   api.post('/documents', async c => {
     const body = (await c.req.json().catch(() => ({}))) as CreateDocumentRequest;
     const doc = await createDocument(body);
+    logger.withMetadata({ documentId: doc.id, title: doc.title }).info('Created document');
     return c.json(doc, 201);
   });
 
   api.patch('/documents/:id', async c => {
+    const documentId = c.req.param('id');
     const ifMatchHeader = c.req.header('If-Match');
     if (ifMatchHeader === undefined || ifMatchHeader.trim() === '') {
       throw new HTTPException(428, { message: 'If-Match header is required' });
@@ -50,14 +57,19 @@ export const createDocumentsRoutes = () => {
     const body: UpdateDocumentRequest = await c.req.json();
 
     try {
-      const doc = await updateDocumentConditional(c.req.param('id'), body, expectedVersion);
+      const doc = await updateDocumentConditional(documentId, body, expectedVersion);
       if (!doc) {
+        logger.withMetadata({ documentId }).warn('Document not found');
         throw new HTTPException(404, { message: 'Document not found' });
       }
+      logger
+        .withMetadata({ documentId: doc.id, expectedVersion, version: doc.version })
+        .info('Updated document (conditional)');
       broadcastDocumentUpdate(doc, c.req.header('X-Socket-Id'));
       return c.json(doc);
     } catch (error) {
       if (error instanceof DocumentVersionConflictError) {
+        logger.withMetadata({ documentId, expectedVersion }).warn('Document version conflict');
         throw new HTTPException(412, { message: 'Document version conflict' });
       }
       throw error;
@@ -65,20 +77,26 @@ export const createDocumentsRoutes = () => {
   });
 
   api.put('/documents/:id', async c => {
+    const documentId = c.req.param('id');
     const body: UpdateDocumentRequest = await c.req.json();
-    const doc = await updateDocumentUnconditional(c.req.param('id'), body);
+    const doc = await updateDocumentUnconditional(documentId, body);
     if (!doc) {
+      logger.withMetadata({ documentId }).warn('Document not found');
       throw new HTTPException(404, { message: 'Document not found' });
     }
+    logger.withMetadata({ documentId: doc.id, version: doc.version }).info('Updated document (unconditional)');
     broadcastDocumentUpdate(doc, c.req.header('X-Socket-Id'));
     return c.json(doc);
   });
 
   api.delete('/documents/:id', async c => {
-    const deleted = await deleteDocument(c.req.param('id'));
+    const documentId = c.req.param('id');
+    const deleted = await deleteDocument(documentId);
     if (!deleted) {
+      logger.withMetadata({ documentId }).warn('Document not found');
       throw new HTTPException(404, { message: 'Document not found' });
     }
+    logger.withMetadata({ documentId }).info('Deleted document');
     return c.body(null, 204);
   });
 

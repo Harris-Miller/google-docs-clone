@@ -15,7 +15,9 @@ if (Number.isNaN(port)) {
   throw new Error(`process.env.PORT is not a number: ${process.env.PORT}. Unable to start server.`);
 }
 
+logger.info('Running database migrations');
 await migrate(db, { migrationsFolder: './drizzle' });
+logger.info('Database migrations complete');
 
 const shutdown = async (signal: string): Promise<void> => {
   logger.withMetadata({ signal }).info('Shutting down');

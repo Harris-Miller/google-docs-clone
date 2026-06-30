@@ -38,9 +38,10 @@ export const createApp = () => {
 
   app.onError((err, c) => {
     if (err instanceof HTTPException) {
+      logger.withMetadata({ method: c.req.method, path: c.req.path, status: err.status }).debug('HTTP exception');
       return c.json({ error: err.message }, err.status);
     }
-    logger.withError(err).error('Unhandled request error');
+    logger.withError(err).withMetadata({ method: c.req.method, path: c.req.path }).error('Unhandled request error');
     return c.json({ error: 'Internal server error' }, 500);
   });
 

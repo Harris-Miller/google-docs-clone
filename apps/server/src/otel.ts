@@ -1,6 +1,7 @@
 import { OTLPLogExporter } from '@opentelemetry/exporter-logs-otlp-http';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-http';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import { SocketIoInstrumentation } from '@opentelemetry/instrumentation-socket.io';
 import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
@@ -18,6 +19,7 @@ export const startTelemetry = (): void => {
   started = true;
 
   sdk = new NodeSDK({
+    instrumentations: [new SocketIoInstrumentation()],
     logRecordProcessors: [new BatchLogRecordProcessor(new OTLPLogExporter())],
     metricReader: new PeriodicExportingMetricReader({
       exporter: new OTLPMetricExporter(),

@@ -33,13 +33,23 @@ export const initRealtime = async (httpServer: HttpServer): Promise<void> => {
     logger.info('Socket.IO Redis adapter enabled');
   }
 
+  logger.info('Socket.IO server initialized');
+
   io.on('connection', socket => {
+    logger.withMetadata({ socketId: socket.id }).info('Socket connected');
+
+    socket.on('disconnect', reason => {
+      logger.withMetadata({ reason, socketId: socket.id }).debug('Socket disconnected');
+    });
+
     socket.on('subscribe', documentId => {
       socket.join(documentId);
+      logger.withMetadata({ documentId, socketId: socket.id }).debug('Subscribed to document');
     });
 
     socket.on('unsubscribe', documentId => {
       socket.leave(documentId);
+      logger.withMetadata({ documentId, socketId: socket.id }).debug('Unsubscribed from document');
     });
   });
 };
@@ -51,5 +61,12 @@ export const broadcastDocumentUpdate = (doc: Document, exceptSocketId?: string):
 
   const room = io.to(doc.id);
   const target = exceptSocketId != null && exceptSocketId !== '' ? room.except(exceptSocketId) : room;
+  logger
+    .withMetadata({
+      documentId: doc.id,
+      exceptSocketId: exceptSocketId ?? null,
+      version: doc.version,
+    })
+    .debug('Broadcasting document update');
   target.emit('document:updated', doc);
 };
