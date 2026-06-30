@@ -2,6 +2,7 @@ import type { CreateDocumentRequest, UpdateDocumentRequest } from '@repo/shared'
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
+import { broadcastDocumentUpdate } from '../realtime/io.ts';
 import {
   createDocument,
   deleteDocument,
@@ -53,6 +54,7 @@ export const createDocumentsRoutes = () => {
       if (!doc) {
         throw new HTTPException(404, { message: 'Document not found' });
       }
+      broadcastDocumentUpdate(doc);
       return c.json(doc);
     } catch (error) {
       if (error instanceof DocumentVersionConflictError) {
@@ -68,6 +70,7 @@ export const createDocumentsRoutes = () => {
     if (!doc) {
       throw new HTTPException(404, { message: 'Document not found' });
     }
+    broadcastDocumentUpdate(doc);
     return c.json(doc);
   });
 

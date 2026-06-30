@@ -2,7 +2,10 @@ import { serve } from '@hono/node-server';
 import makeDebug from 'debug';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 
+import type { Server as HttpServer } from 'node:http';
+
 import { db } from './db/index.ts';
+import { initRealtime } from './realtime/io.ts';
 import { createApp } from './routes/api.ts';
 
 const debug = makeDebug('server');
@@ -17,7 +20,7 @@ await migrate(db, { migrationsFolder: './drizzle' });
 
 const app = createApp();
 
-serve(
+const server = serve(
   {
     fetch: app.fetch,
     port,
@@ -26,3 +29,5 @@ serve(
     debug(`Server listening on http://localhost:${info.port}`);
   },
 );
+
+initRealtime(server as HttpServer);

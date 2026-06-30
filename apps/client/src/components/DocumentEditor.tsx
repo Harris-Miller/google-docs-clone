@@ -1,5 +1,6 @@
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { Alert, Box, Button, Paper, TextField } from '@mui/material';
+import type { Document } from '@repo/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { exampleSetup } from 'prosemirror-example-setup';
 import { DOMParser, DOMSerializer } from 'prosemirror-model';
@@ -16,6 +17,7 @@ import {
   reloadDocumentMutationOptions,
   updateDocumentMutationOptions,
 } from '../api/document';
+import { socket } from '../api/socket';
 
 import { prosemirrorEditorSx } from './prosemirrorTheme';
 
@@ -24,7 +26,7 @@ import 'prosemirror-menu/style/menu.css';
 import 'prosemirror-view/style/prosemirror.css';
 import './editor.css';
 
-const AUTO_SAVE_DELAY_MS = 2_500; // 2.5 seconds
+const AUTO_SAVE_DELAY_MS = 2_000;
 
 const parseContent = (html: string) => {
   if (!html) {
@@ -89,6 +91,29 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
     },
   });
 
+  const applyServerDocument = useCallback(
+    (doc: Document) => {
+      savedContentRef.current = doc.content;
+      savedVersionRef.current = doc.version;
+      titleRef.current = doc.title;
+      setTitle(doc.title);
+      hasVersionConflictRef.current = false;
+      setHasVersionConflict(false);
+      queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
+      saveMutation.reset();
+
+      if (viewRef.current) {
+        const nextState = EditorState.create({
+          doc: parseContent(doc.content),
+          plugins: viewRef.current.state.plugins,
+          schema,
+        });
+        viewRef.current.updateState(nextState);
+      }
+    },
+    [documentId, queryClient, saveMutation],
+  );
+
   const scheduleAutoSave = useCallback(() => {
     if (hasVersionConflictRef.current) {
       return;
@@ -115,25 +140,34 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
   const reloadMutation = useMutation({
     ...reloadDocumentMutationOptions(documentId),
     onSuccess: doc => {
-      savedContentRef.current = doc.content;
-      savedVersionRef.current = doc.version;
-      titleRef.current = doc.title;
-      setTitle(doc.title);
-      hasVersionConflictRef.current = false;
-      setHasVersionConflict(false);
-      queryClient.setQueryData(documentQueryKeys.detail(documentId), doc);
-      saveMutation.reset();
-
-      if (viewRef.current) {
-        const nextState = EditorState.create({
-          doc: parseContent(doc.content),
-          plugins: viewRef.current.state.plugins,
-          schema,
-        });
-        viewRef.current.updateState(nextState);
-      }
+      applyServerDocument(doc);
     },
   });
+
+  useEffect(() => {
+    socket.emit('subscribe', documentId);
+
+    const handleDocumentUpdated = (doc: Document) => {
+      if (doc.id !== documentId) {
+        return;
+      }
+
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+        autoSaveTimerRef.current = null;
+      }
+
+      applyServerDocument(doc);
+      queryClient.invalidateQueries({ queryKey: documentsQueryOptions.queryKey });
+    };
+
+    socket.on('document:updated', handleDocumentUpdated);
+
+    return () => {
+      socket.off('document:updated', handleDocumentUpdated);
+      socket.emit('unsubscribe', documentId);
+    };
+  }, [applyServerDocument, documentId, queryClient]);
 
   useEffect(() => {
     return () => {

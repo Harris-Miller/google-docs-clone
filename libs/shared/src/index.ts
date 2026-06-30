@@ -26,4 +26,13 @@ export interface CursorPresence {
   type: 'cursor';
 }
 
+export interface ServerToClientEvents {
+  'document:updated': (doc: Document) => void;
+}
+
+export interface ClientToServerEvents {
+  subscribe: (documentId: string) => void;
+  unsubscribe: (documentId: string) => void;
+}
+
 export const API_BASE = '/api';
