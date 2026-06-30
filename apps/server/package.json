@@ -13,7 +13,7 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "@hono/node-server": "^1.14.4",
+    "@hono/node-server": "^2.0.6",
     "@hono/otel": "^1.1.2",
     "@loglayer/plugin-opentelemetry": "^3.2.0",
     "@loglayer/transport-opentelemetry": "^4.2.0",
