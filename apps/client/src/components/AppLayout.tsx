@@ -10,7 +10,7 @@ import type { FC, PropsWithChildren } from 'react';
 export const AppLayout: FC<PropsWithChildren> = ({ children }) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <AppBar elevation={0} position="static" sx={{ bgcolor: 'white', color: 'text.primary' }}>
+      <AppBar elevation={0} position="static" sx={{ bgcolor: 'background.paper', color: 'text.primary' }}>
         <Toolbar>
           <DescriptionIcon sx={{ color: 'primary.main', mr: 1 }} />
           <Typography
