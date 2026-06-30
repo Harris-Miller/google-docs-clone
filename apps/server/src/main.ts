@@ -1,15 +1,13 @@
 import { serve } from '@hono/node-server';
-import makeDebug from 'debug';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 
 import type { Server as HttpServer } from 'node:http';
 
 import { db } from './db/index.ts';
+import { logger } from './logger.ts';
 import { shutdownTelemetry, startTelemetry } from './otel.ts';
 import { initRealtime } from './realtime/io.ts';
 import { createApp } from './routes/api.ts';
-
-const debug = makeDebug('server');
 
 const port = Number(process.env.PORT);
 
@@ -22,14 +20,14 @@ await migrate(db, { migrationsFolder: './drizzle' });
 startTelemetry();
 
 const shutdown = async (signal: string): Promise<void> => {
-  debug(`Received ${signal}, shutting down`);
+  logger.withMetadata({ signal }).info('Shutting down');
   await shutdownTelemetry();
   process.exit(0);
 };
 
 const handleShutdown = (signal: string): void => {
   shutdown(signal).catch((error: unknown) => {
-    debug(error);
+    logger.withError(error).error('Error during shutdown');
     process.exit(1);
   });
 };
@@ -50,7 +48,7 @@ const server = serve(
     port,
   },
   info => {
-    debug(`Server listening on http://localhost:${info.port}`);
+    logger.withMetadata({ port: info.port }).info('Server listening');
   },
 );
 

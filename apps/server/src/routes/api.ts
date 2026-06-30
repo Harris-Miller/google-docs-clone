@@ -1,14 +1,12 @@
 import { httpInstrumentationMiddleware } from '@hono/otel';
-import makeDebug from 'debug';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 
+import { logger } from '../logger.ts';
 import { isTelemetryEnabled } from '../otel.ts';
 
 import { createDocumentsRoutes } from './api.documents.ts';
-
-const debug = makeDebug('routes');
 
 export const createApp = () => {
   const app = new Hono();
@@ -42,7 +40,7 @@ export const createApp = () => {
     if (err instanceof HTTPException) {
       return c.json({ error: err.message }, err.status);
     }
-    debug(err);
+    logger.withError(err).error('Unhandled request error');
     return c.json({ error: 'Internal server error' }, 500);
   });
 

@@ -18,6 +18,7 @@ COPY --from=build /usr/src/app/apps/client/dist /usr/share/nginx/html
 EXPOSE 5173
 
 FROM base AS server
+ENV NODE_ENV=production
 COPY --from=build /prod/server /prod/server
 WORKDIR /prod/server
 EXPOSE 3000
