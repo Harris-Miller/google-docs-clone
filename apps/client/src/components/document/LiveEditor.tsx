@@ -8,15 +8,15 @@ import { EditorView } from 'prosemirror-view';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { FC } from 'react';
 
-import { getOrCreatePeerIdentity } from '../automerge/presence';
-
+import { getOrCreatePeerIdentity } from '../../automerge/presence';
 import {
   buildCursorDecorations,
   createPresenceDecorationsPlugin,
   createSelectionPlugin,
   presencePluginKey,
-} from './presencePlugin';
-import type { DocPresence } from './presencePlugin';
+} from '../presencePlugin';
+import type { DocPresence } from '../presencePlugin';
+
 import { prosemirrorEditorSx } from './prosemirrorTheme';
 
 import 'prosemirror-example-setup/style/style.css';

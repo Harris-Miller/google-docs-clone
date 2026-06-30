@@ -8,7 +8,7 @@ import { createFileRoute, Link, useNavigate, useParams } from '@tanstack/react-r
 import type { FC } from 'react';
 
 import { deleteDocumentMutationOptions, documentQueryOptions, documentsQueryOptions } from '../api/document';
-import { DocumentEditor } from '../components/DocumentEditor';
+import { DocumentEditor } from '../components/document/DocumentEditor';
 import { useDocumentEditor } from '../hooks/useDocumentEditor';
 
 const DocumentWorkspace: FC<{ document: Document }> = ({ document }) => {
