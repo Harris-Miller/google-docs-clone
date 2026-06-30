@@ -20,6 +20,7 @@ import {
   presencePluginKey,
 } from './presencePlugin';
 import type { DocPresence } from './presencePlugin';
+import { prosemirrorEditorSx } from './prosemirrorTheme';
 
 import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';
@@ -106,7 +107,16 @@ const LiveEditorInner: FC<{ handle: DocHandle<{ text: string }>; title: string }
           Editing as {identity.name}
         </Typography>
       </Box>
-      <Box className="prosemirror-editor" ref={editorRoot} sx={{ flex: 1, px: 2, py: 1 }} />
+      <Box
+        className="prosemirror-editor"
+        ref={editorRoot}
+        sx={theme => ({
+          flex: 1,
+          px: 2,
+          py: 1,
+          ...prosemirrorEditorSx(theme),
+        })}
+      />
     </Paper>
   );
 };

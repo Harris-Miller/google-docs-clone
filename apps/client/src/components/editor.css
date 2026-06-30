@@ -1,3 +1,21 @@
+.prosemirror-editor {
+  --pm-menubar-bg: #fff;
+  --pm-menubar-color: #666;
+  --pm-menubar-border-color: silver;
+  --pm-menu-dropdown-bg: #fff;
+  --pm-menu-dropdown-color: #666;
+  --pm-menu-dropdown-border-color: #aaa;
+  --pm-menu-hover-bg: #f2f2f2;
+  --pm-menu-active-bg: #eee;
+  --pm-menuseparator-color: #ddd;
+  --pm-prompt-bg: #fff;
+  --pm-prompt-border-color: silver;
+  --pm-prompt-color: #444;
+  --pm-prompt-input-bg: #eee;
+  --pm-hr-color: silver;
+  --pm-blockquote-border-color: #eee;
+}
+
 .prosemirror-editor .ProseMirror {
   min-height: 60vh;
   outline: none;
@@ -12,4 +30,56 @@
 
 .prosemirror-editor .remote-cursor {
   position: relative;
+}
+
+.prosemirror-editor .ProseMirror-menubar {
+  background: var(--pm-menubar-bg);
+  border-bottom-color: var(--pm-menubar-border-color);
+  color: var(--pm-menubar-color);
+}
+
+.prosemirror-editor .ProseMirror-menuseparator {
+  border-right-color: var(--pm-menuseparator-color);
+}
+
+.prosemirror-editor .ProseMirror-menu-dropdown-menu,
+.prosemirror-editor .ProseMirror-menu-submenu {
+  background: var(--pm-menu-dropdown-bg);
+  border-color: var(--pm-menu-dropdown-border-color);
+  color: var(--pm-menu-dropdown-color);
+}
+
+.prosemirror-editor .ProseMirror-menu-dropdown-item:hover,
+.prosemirror-editor .ProseMirror-menu-dropdown-item:focus-within {
+  background: var(--pm-menu-hover-bg);
+}
+
+.prosemirror-editor .ProseMirror-menuitem .ProseMirror-menu-active {
+  background: var(--pm-menu-active-bg);
+}
+
+.prosemirror-editor .ProseMirror-prompt {
+  background: var(--pm-prompt-bg);
+  border-color: var(--pm-prompt-border-color);
+}
+
+.prosemirror-editor .ProseMirror-prompt h5 {
+  color: var(--pm-prompt-color);
+}
+
+.prosemirror-editor .ProseMirror-prompt input[type='text'],
+.prosemirror-editor .ProseMirror-prompt textarea {
+  background: var(--pm-prompt-input-bg);
+}
+
+.prosemirror-editor .ProseMirror-prompt-close {
+  color: var(--pm-menubar-color);
+}
+
+.prosemirror-editor .ProseMirror-example-setup-style hr:after {
+  background-color: var(--pm-hr-color);
+}
+
+.prosemirror-editor .ProseMirror blockquote {
+  border-left-color: var(--pm-blockquote-border-color);
 }

@@ -27,7 +27,7 @@ if (!rootEl) throw new Error('Root element not found');
 createRoot(rootEl).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider defaultMode="system" theme={theme}>
+      <ThemeProvider defaultMode="light" theme={theme}>
         <CssBaseline />
         <RouterProvider router={router} />
       </ThemeProvider>

@@ -21,6 +21,8 @@ import {
   updateDocumentMutationOptions,
 } from '../api/document';
 
+import { prosemirrorEditorSx } from './prosemirrorTheme';
+
 import 'prosemirror-example-setup/style/style.css';
 import 'prosemirror-menu/style/menu.css';
 import 'prosemirror-view/style/prosemirror.css';
@@ -237,7 +239,16 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({
           {saveMutation.error instanceof Error ? saveMutation.error.message : 'Failed to save document'}
         </Box>
       ) : null}
-      <Box className="prosemirror-editor" ref={editorRoot} sx={{ flex: 1, px: 2, py: 1 }} />
+      <Box
+        className="prosemirror-editor"
+        ref={editorRoot}
+        sx={theme => ({
+          flex: 1,
+          px: 2,
+          py: 1,
+          ...prosemirrorEditorSx(theme),
+        })}
+      />
     </Paper>
   );
 };
