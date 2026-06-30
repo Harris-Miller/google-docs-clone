@@ -3,20 +3,22 @@ import DarkModeIcon from '@mui/icons-material/DarkMode';
 import DescriptionIcon from '@mui/icons-material/Description';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import SettingsBrightnessIcon from '@mui/icons-material/SettingsBrightness';
-import AppBar from '@mui/material/AppBar';
-import Box from '@mui/material/Box';
-import ClickAwayListener from '@mui/material/ClickAwayListener';
-import Container from '@mui/material/Container';
-import IconButton from '@mui/material/IconButton';
-import Paper from '@mui/material/Paper';
-import Popper from '@mui/material/Popper';
-import type { ThemeProviderProps } from '@mui/material/styles';
-import { useColorScheme } from '@mui/material/styles';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import Toolbar from '@mui/material/Toolbar';
-import Tooltip from '@mui/material/Tooltip';
-import Typography from '@mui/material/Typography';
+import type { ThemeProviderProps } from '@mui/material';
+import {
+  AppBar,
+  Box,
+  ClickAwayListener,
+  Container,
+  IconButton,
+  Paper,
+  Popper,
+  ToggleButton,
+  ToggleButtonGroup,
+  Toolbar,
+  Tooltip,
+  Typography,
+  useColorScheme,
+} from '@mui/material';
 import { Link } from '@tanstack/react-router';
 import { useRef, useState } from 'react';
 import type { FC, MouseEvent, PropsWithChildren } from 'react';

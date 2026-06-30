@@ -1,9 +1,5 @@
 import RefreshIcon from '@mui/icons-material/Refresh';
-import Alert from '@mui/material/Alert';
-import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Paper from '@mui/material/Paper';
-import TextField from '@mui/material/TextField';
+import { Alert, Box, Button, Paper, TextField } from '@mui/material';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { exampleSetup } from 'prosemirror-example-setup';
 import { DOMParser, DOMSerializer } from 'prosemirror-model';

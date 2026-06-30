@@ -1,10 +1,7 @@
 import type { AutomergeUrl, DocHandle } from '@automerge/automerge-repo';
 import { useDocHandle, usePresence, useRepo } from '@automerge/automerge-repo-react-hooks';
 import { init } from '@automerge/prosemirror';
-import Box from '@mui/material/Box';
-import CircularProgress from '@mui/material/CircularProgress';
-import Paper from '@mui/material/Paper';
-import Typography from '@mui/material/Typography';
+import { Box, CircularProgress, Paper, Typography } from '@mui/material';
 import { exampleSetup } from 'prosemirror-example-setup';
 import { EditorState } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
