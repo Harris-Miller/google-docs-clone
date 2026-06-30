@@ -17,6 +17,7 @@
 * The client library used is mui. Use the in-repo mui skills as needed
   * When importing components, group them in a single `import {} from '@mui/material';`
   * imports from `@mui/icons-material` should be individual
+* The text editor is powered by TipTap. Use the /tiptap skill as needed
 * `socket.io-client` is used for realtime communication. Ref: https://socket.io/docs/v4/client-api/
 
 #### Rules to apply only to apps/client
