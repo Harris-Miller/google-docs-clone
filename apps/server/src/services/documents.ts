@@ -1,4 +1,5 @@
 import type { CreateDocumentRequest, Document, UpdateDocumentRequest } from '@repo/shared';
+import { EMPTY_DOC } from '@repo/shared';
 import { desc, eq } from 'drizzle-orm';
 
 import { db } from '../db/index.ts';
@@ -84,7 +85,7 @@ export const createDocument = async (body: CreateDocumentRequest): Promise<Docum
   const [row] = await db
     .insert(documents)
     .values({
-      content: body.content ?? '',
+      content: body.content ?? EMPTY_DOC,
       title: body.title ?? 'Untitled',
     })
     .returning();

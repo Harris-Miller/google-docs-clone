@@ -1,7 +1,9 @@
-import { integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import type { JSONContent } from '@repo/shared';
+import { EMPTY_DOC } from '@repo/shared';
+import { integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 export const documents = pgTable('documents', {
-  content: text('content').notNull().default(''),
+  content: jsonb('content').$type<JSONContent>().notNull().default(EMPTY_DOC),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   id: uuid('id').primaryKey().defaultRandom(),
   title: text('title').notNull().default('Untitled'),
@@ -12,7 +14,7 @@ export const documents = pgTable('documents', {
 export const documentVersions = pgTable(
   'document_versions',
   {
-    content: text('content').notNull(),
+    content: jsonb('content').$type<JSONContent>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     documentId: uuid('document_id')
       .notNull()

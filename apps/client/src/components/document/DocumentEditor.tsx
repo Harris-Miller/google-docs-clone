@@ -7,7 +7,7 @@ import Looks3Icon from '@mui/icons-material/Looks3';
 import LooksOneIcon from '@mui/icons-material/LooksOne';
 import LooksTwoIcon from '@mui/icons-material/LooksTwo';
 import { Box, Divider, Stack, ToggleButton } from '@mui/material';
-import type { Editor } from '@tiptap/core';
+import type { Editor, JSONContent } from '@tiptap/core';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef } from 'react';
@@ -16,8 +16,8 @@ import type { FC } from 'react';
 import './editor.css';
 
 interface DocumentEditorProps {
-  onChange: (content: string) => void;
-  value: string;
+  onChange: (content: JSONContent) => void;
+  value: JSONContent;
 }
 
 const EditorToolbar: FC<{ editor: Editor }> = ({ editor }) => {
@@ -143,12 +143,12 @@ export const DocumentEditor: FC<DocumentEditorProps> = ({ onChange, value }) => 
     extensions: [StarterKit],
     immediatelyRender: false,
     onUpdate: ({ editor: e }) => {
-      onChangeRef.current(e.getHTML());
+      onChangeRef.current(e.getJSON());
     },
   });
 
   useEffect(() => {
-    if (editor == null || value === editor.getHTML()) {
+    if (editor == null || JSON.stringify(value) === JSON.stringify(editor.getJSON())) {
       return;
     }
 

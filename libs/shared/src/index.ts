@@ -1,5 +1,11 @@
+import type { JSONContent } from '@tiptap/core';
+
+export type { JSONContent };
+
+export const EMPTY_DOC: JSONContent = { content: [], type: 'doc' };
+
 export interface Document {
-  content: string;
+  content: JSONContent;
   createdAt: string;
   id: string;
   title: string;
@@ -8,12 +14,12 @@ export interface Document {
 }
 
 export interface CreateDocumentRequest {
-  content?: string;
+  content?: JSONContent;
   title?: string;
 }
 
 export interface UpdateDocumentRequest {
-  content?: string;
+  content?: JSONContent;
   title?: string;
 }
 

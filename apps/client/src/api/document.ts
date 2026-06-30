@@ -1,4 +1,4 @@
-import type { Document, UpdateDocumentRequest } from '@repo/shared';
+import type { Document, JSONContent, UpdateDocumentRequest } from '@repo/shared';
 import { mutationOptions, queryOptions } from '@tanstack/react-query';
 
 import { api, ApiError } from './api.utils';
@@ -63,7 +63,7 @@ export const documentQueryOptions = (id: string) =>
   });
 
 export interface UpdateDocumentVariables {
-  content: string;
+  content: JSONContent;
   title: string;
   version: number;
 }

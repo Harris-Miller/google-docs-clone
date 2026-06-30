@@ -1,4 +1,4 @@
-import type { Document } from '@repo/shared';
+import type { Document, JSONContent } from '@repo/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -16,12 +16,12 @@ const AUTO_SAVE_DELAY_MS = 2_000;
 interface UseDocumentEditorResult {
   hasVersionConflict: boolean;
   isReloading: boolean;
-  onContentChange: (content: string) => void;
+  onContentChange: (content: JSONContent) => void;
   onReload: () => void;
   onTitleChange: (title: string) => void;
   saveError: Error | null;
   title: string;
-  value: string;
+  value: JSONContent;
 }
 
 export const useDocumentEditor = (documentId: string, initialDoc: Document): UseDocumentEditorResult => {
@@ -85,7 +85,7 @@ export const useDocumentEditor = (documentId: string, initialDoc: Document): Use
   }, []);
 
   const onContentChange = useCallback(
-    (content: string) => {
+    (content: JSONContent) => {
       latestContentRef.current = content;
       scheduleAutoSave();
     },
