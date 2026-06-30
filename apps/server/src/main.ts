@@ -5,6 +5,7 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import type { Server as HttpServer } from 'node:http';
 
 import { db } from './db/index.ts';
+import { shutdownTelemetry, startTelemetry } from './otel.ts';
 import { initRealtime } from './realtime/io.ts';
 import { createApp } from './routes/api.ts';
 
@@ -17,6 +18,29 @@ if (Number.isNaN(port)) {
 }
 
 await migrate(db, { migrationsFolder: './drizzle' });
+
+startTelemetry();
+
+const shutdown = async (signal: string): Promise<void> => {
+  debug(`Received ${signal}, shutting down`);
+  await shutdownTelemetry();
+  process.exit(0);
+};
+
+const handleShutdown = (signal: string): void => {
+  shutdown(signal).catch((error: unknown) => {
+    debug(error);
+    process.exit(1);
+  });
+};
+
+process.on('SIGINT', () => {
+  handleShutdown('SIGINT');
+});
+
+process.on('SIGTERM', () => {
+  handleShutdown('SIGTERM');
+});
 
 const app = createApp();
 

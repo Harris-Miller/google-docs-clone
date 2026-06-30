@@ -11,4 +11,5 @@ allowBuilds:
   cbor-extract: true
   core-js: true
   esbuild: false
+  protobufjs: true
   unrs-resolver: true
