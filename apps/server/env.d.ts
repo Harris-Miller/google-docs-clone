@@ -8,5 +8,6 @@ declare namespace NodeJS {
     OTEL_RESOURCE_ATTRIBUTES?: string;
     OTEL_SERVICE_NAME?: string;
     PORT?: string;
+    REDIS_URL?: string;
   }
 }

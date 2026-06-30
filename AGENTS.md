@@ -33,6 +33,9 @@
     * `pnpm run db:generate` is used to update/add to this directory, and should be run after any principle edits are made in the `apps/server/src/db` directory
     * `pnpm run db:migrate` will be needed after generation. You are allowed to run that, but always ask first
 * `socket.io` is used for realtime communication. Ref: https://socket.io/docs/v4/server-api/
+* OTEL is integrated into this project.
+  * Make sure all new endpoints are configured to send tracing info
+  * Logging is captured using LogLayer. Ref: https://loglayer.dev/llms.txt
 
 ### libs/shared
 

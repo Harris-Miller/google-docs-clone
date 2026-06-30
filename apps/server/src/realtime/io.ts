@@ -1,16 +1,37 @@
 import type { ClientToServerEvents, Document, ServerToClientEvents } from '@repo/shared';
+import { createAdapter } from '@socket.io/redis-adapter';
+import { createClient } from 'redis';
 import { Server } from 'socket.io';
 
 import type { Server as HttpServer } from 'node:http';
 
+import { logger } from '../logger.ts';
+
 let io: null | Server<ClientToServerEvents, ServerToClientEvents> = null;
 
-export const initRealtime = (httpServer: HttpServer): void => {
+export const initRealtime = async (httpServer: HttpServer): Promise<void> => {
   io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
     cors: {
       origin: process.env.CORS_ORIGIN ?? '*',
     },
   });
+
+  const redisUrl = process.env.REDIS_URL;
+  if (redisUrl != null && redisUrl !== '') {
+    const pubClient = createClient({ url: redisUrl });
+    const subClient = pubClient.duplicate();
+
+    pubClient.on('error', error => {
+      logger.withError(error).error('Redis pub client error');
+    });
+    subClient.on('error', error => {
+      logger.withError(error).error('Redis sub client error');
+    });
+
+    await Promise.all([pubClient.connect(), subClient.connect()]);
+    io.adapter(createAdapter(pubClient, subClient));
+    logger.info('Socket.IO Redis adapter enabled');
+  }
 
   io.on('connection', socket => {
     socket.on('subscribe', documentId => {

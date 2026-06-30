@@ -52,4 +52,4 @@ const server = serve(
   },
 );
 
-initRealtime(server as HttpServer);
+await initRealtime(server as HttpServer);

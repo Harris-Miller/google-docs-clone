@@ -4,8 +4,6 @@ ENV PATH="$PNPM_HOME/bin:$PATH"
 RUN corepack enable
 
 FROM base AS build
-ARG PUBLIC_SERVER_URL=http://localhost:3000
-ENV PUBLIC_SERVER_URL=$PUBLIC_SERVER_URL
 COPY . /usr/src/app
 WORKDIR /usr/src/app
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
