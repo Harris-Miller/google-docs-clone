@@ -67,7 +67,7 @@ export const useDocumentEditor = (documentId: string, initialDoc: Document): Use
       return;
     }
 
-    if (autoSaveTimerRef.current) {
+    if (autoSaveTimerRef.current != null) {
       clearTimeout(autoSaveTimerRef.current);
     }
 
@@ -103,7 +103,7 @@ export const useDocumentEditor = (documentId: string, initialDoc: Document): Use
 
   const applyExternalDocument = useCallback(
     (doc: Document) => {
-      if (autoSaveTimerRef.current) {
+      if (autoSaveTimerRef.current != null) {
         clearTimeout(autoSaveTimerRef.current);
         autoSaveTimerRef.current = null;
       }
@@ -135,7 +135,7 @@ export const useDocumentEditor = (documentId: string, initialDoc: Document): Use
 
   useEffect(() => {
     return () => {
-      if (autoSaveTimerRef.current) {
+      if (autoSaveTimerRef.current != null) {
         clearTimeout(autoSaveTimerRef.current);
       }
     };

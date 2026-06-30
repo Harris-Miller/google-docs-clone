@@ -1,111 +1,188 @@
-import { Box } from '@mui/material';
-import { exampleSetup } from 'prosemirror-example-setup';
-import { DOMParser, DOMSerializer } from 'prosemirror-model';
-import { schema } from 'prosemirror-schema-basic';
-import { EditorState } from 'prosemirror-state';
-import { EditorView } from 'prosemirror-view';
+import FormatBoldIcon from '@mui/icons-material/FormatBold';
+import FormatItalicIcon from '@mui/icons-material/FormatItalic';
+import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
+import FormatListNumberedIcon from '@mui/icons-material/FormatListNumbered';
+import FormatQuoteIcon from '@mui/icons-material/FormatQuote';
+import Looks3Icon from '@mui/icons-material/Looks3';
+import LooksOneIcon from '@mui/icons-material/LooksOne';
+import LooksTwoIcon from '@mui/icons-material/LooksTwo';
+import { Box, Divider, Stack, ToggleButton } from '@mui/material';
+import type { Editor } from '@tiptap/core';
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef } from 'react';
 import type { FC } from 'react';
 
-import { prosemirrorEditorSx } from './prosemirrorTheme';
-
-import 'prosemirror-example-setup/style/style.css';
-import 'prosemirror-menu/style/menu.css';
-import 'prosemirror-view/style/prosemirror.css';
 import './editor.css';
-
-const parseContent = (html: string) => {
-  if (!html) {
-    return schema.node('doc', null, [schema.node('paragraph')]);
-  }
-
-  const dom = new window.DOMParser().parseFromString(html, 'text/html');
-  return DOMParser.fromSchema(schema).parse(dom.body);
-};
-
-const serializeContent = (view: EditorView) => {
-  const fragment = DOMSerializer.fromSchema(schema).serializeFragment(view.state.doc.content);
-  const container = document.createElement('div');
-  container.appendChild(fragment);
-  return container.innerHTML;
-};
 
 interface DocumentEditorProps {
   onChange: (content: string) => void;
   value: string;
 }
 
+const EditorToolbar: FC<{ editor: Editor }> = ({ editor }) => {
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      isBlockquote: e.isActive('blockquote'),
+      isBold: e.isActive('bold'),
+      isBulletList: e.isActive('bulletList'),
+      isHeading1: e.isActive('heading', { level: 1 }),
+      isHeading2: e.isActive('heading', { level: 2 }),
+      isHeading3: e.isActive('heading', { level: 3 }),
+      isItalic: e.isActive('italic'),
+      isOrderedList: e.isActive('orderedList'),
+    }),
+  });
+
+  return (
+    <Stack
+      direction="row"
+      divider={<Divider flexItem orientation="vertical" />}
+      spacing={1}
+      sx={{
+        borderBottom: 1,
+        borderColor: 'divider',
+        flexWrap: 'wrap',
+        gap: 1,
+        px: 2,
+        py: 1,
+      }}
+    >
+      <Stack direction="row" spacing={0.5}>
+        <ToggleButton
+          aria-label="Bold"
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          selected={state.isBold}
+          size="small"
+          value="bold"
+        >
+          <FormatBoldIcon fontSize="small" />
+        </ToggleButton>
+        <ToggleButton
+          aria-label="Italic"
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+          selected={state.isItalic}
+          size="small"
+          value="italic"
+        >
+          <FormatItalicIcon fontSize="small" />
+        </ToggleButton>
+      </Stack>
+      <Stack direction="row" spacing={0.5}>
+        <ToggleButton
+          aria-label="Heading 1"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
+          selected={state.isHeading1}
+          size="small"
+          value="h1"
+        >
+          <LooksOneIcon fontSize="small" />
+        </ToggleButton>
+        <ToggleButton
+          aria-label="Heading 2"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
+          selected={state.isHeading2}
+          size="small"
+          value="h2"
+        >
+          <LooksTwoIcon fontSize="small" />
+        </ToggleButton>
+        <ToggleButton
+          aria-label="Heading 3"
+          onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
+          selected={state.isHeading3}
+          size="small"
+          value="h3"
+        >
+          <Looks3Icon fontSize="small" />
+        </ToggleButton>
+      </Stack>
+      <Stack direction="row" spacing={0.5}>
+        <ToggleButton
+          aria-label="Bullet list"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          selected={state.isBulletList}
+          size="small"
+          value="bulletList"
+        >
+          <FormatListBulletedIcon fontSize="small" />
+        </ToggleButton>
+        <ToggleButton
+          aria-label="Ordered list"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          selected={state.isOrderedList}
+          size="small"
+          value="orderedList"
+        >
+          <FormatListNumberedIcon fontSize="small" />
+        </ToggleButton>
+        <ToggleButton
+          aria-label="Blockquote"
+          onClick={() => editor.chain().focus().toggleBlockquote().run()}
+          selected={state.isBlockquote}
+          size="small"
+          value="blockquote"
+        >
+          <FormatQuoteIcon fontSize="small" />
+        </ToggleButton>
+      </Stack>
+    </Stack>
+  );
+};
+
 export const DocumentEditor: FC<DocumentEditorProps> = ({ onChange, value }) => {
-  const editorRoot = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
-  const currentContentRef = useRef(value);
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  useEffect(() => {
-    const root = editorRoot.current;
-    if (root == null) {
-      return undefined;
-    }
-
-    const plugins = exampleSetup({ schema });
-    const view = new EditorView(root, {
-      dispatchTransaction: transaction => {
-        const nextState = view.state.apply(transaction);
-        view.updateState(nextState);
-
-        if (transaction.docChanged) {
-          const content = serializeContent(view);
-          currentContentRef.current = content;
-          onChangeRef.current(content);
-        }
-      },
-      state: EditorState.create({
-        doc: parseContent(currentContentRef.current),
-        plugins,
-        schema,
-      }),
-    });
-    viewRef.current = view;
-
-    return () => {
-      view.destroy();
-      viewRef.current = null;
-    };
-  }, []);
+  const editor = useEditor({
+    content: value,
+    extensions: [StarterKit],
+    immediatelyRender: false,
+    onUpdate: ({ editor: e }) => {
+      onChangeRef.current(e.getHTML());
+    },
+  });
 
   useEffect(() => {
-    if (value === currentContentRef.current) {
+    if (editor == null || value === editor.getHTML()) {
       return;
     }
 
-    const view = viewRef.current;
-    if (view == null) {
-      return;
-    }
-
-    currentContentRef.current = value;
-    const nextState = EditorState.create({
-      doc: parseContent(value),
-      plugins: view.state.plugins,
-      schema,
-    });
-    view.updateState(nextState);
-  }, [value]);
+    editor.commands.setContent(value, { emitUpdate: false });
+  }, [editor, value]);
 
   return (
-    <Box
-      className="prosemirror-editor"
-      ref={editorRoot}
-      sx={theme => ({
-        flex: 1,
-        px: 2,
-        py: 1,
-        ...prosemirrorEditorSx(theme),
-      })}
-    />
+    <Box sx={{ display: 'flex', flex: 1, flexDirection: 'column' }}>
+      {editor == null ? null : <EditorToolbar editor={editor} />}
+      <Box
+        className="tiptap-editor"
+        sx={theme => ({
+          '& .tiptap blockquote': {
+            borderLeft: `3px solid ${theme.palette.divider}`,
+            color: theme.palette.text.secondary,
+            marginLeft: 0,
+            paddingLeft: theme.spacing(2),
+          },
+          '& .tiptap code': {
+            backgroundColor: theme.palette.action.hover,
+            borderRadius: theme.shape.borderRadius,
+            padding: '0.1em 0.3em',
+          },
+          '& .tiptap hr': {
+            border: 'none',
+            borderTop: `1px solid ${theme.palette.divider}`,
+          },
+          flex: 1,
+          px: 2,
+          py: 1,
+        })}
+      >
+        <EditorContent editor={editor} />
+      </Box>
+    </Box>
   );
 };

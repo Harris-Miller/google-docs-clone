@@ -3,7 +3,6 @@ volumes:
   redis_data:
   redisinsight_data:
   minio_data:
-  automerge_data:
 
 services:
   postgres:
@@ -65,9 +64,6 @@ services:
       PORT: 3000
       DATABASE_URL: postgres://postgres:postgres@postgres:5432/google_docs
       CORS_ORIGIN: http://localhost:5173
-      AUTOMERGE_DATA_DIR: /data/automerge
-    volumes:
-      - automerge_data:/data/automerge
     depends_on:
       postgres:
         condition: service_healthy

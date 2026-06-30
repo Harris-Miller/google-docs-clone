@@ -7,4 +7,3 @@ dist
 .tanstack
 .env
 .env.local
-apps/server/.automerge-data

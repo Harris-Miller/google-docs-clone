@@ -17,15 +17,6 @@ export interface UpdateDocumentRequest {
   title?: string;
 }
 
-export interface CursorPresence {
-  anchor: number;
-  color: string;
-  head: number;
-  name: string;
-  peerId: string;
-  type: 'cursor';
-}
-
 export interface ServerToClientEvents {
   'document:updated': (doc: Document) => void;
 }
